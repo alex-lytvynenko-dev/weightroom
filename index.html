@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WeightRoom</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1b1f24; --mute:#6b7380; --line:#e3e6eb;
+          --green:#1a9d55; --amber:#d98b00; --red:#d63a3a; --blue:#3b6fd4; --violet:#8a5cd0; --grey:#b9c0cb;
+          --green-bg:#e8f6ee; --amber-bg:#fdf3df; --red-bg:#fbe9e9; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg:#121417; --card:#1b1e23; --ink:#e8eaee; --mute:#8d95a3; --line:#2a2e35;
+            --green:#3ecf80; --amber:#f0b03a; --red:#f06a6a; --blue:#6f97ee; --violet:#a98aea; --grey:#3a404a;
+            --green-bg:#16291f; --amber-bg:#2c2412; --red-bg:#2e1b1b; }
+  }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text",sans-serif; }
+  main { max-width:980px; margin:0 auto; padding:20px 16px 48px; }
+  header { display:flex; align-items:center; gap:10px; margin-bottom:16px; }
+  h1 { font-size:18px; margin:0; font-weight:650; }
+  .sub { color:var(--mute); font-size:12px; }
+  .pill { margin-left:auto; padding:5px 12px; border-radius:99px; font-weight:600; font-size:13px; color:#fff; background:var(--grey); }
+  .pill.green { background:var(--green); } .pill.amber { background:var(--amber); } .pill.red { background:var(--red); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:16px; margin-bottom:14px; }
+  h2 { font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--mute); margin:0 0 10px; font-weight:600; }
+  h3 { font-size:12px; text-transform:uppercase; letter-spacing:.05em; color:var(--mute); margin:16px 0 6px; font-weight:600; }
+  button { padding:8px 14px; border:0; border-radius:8px; background:var(--blue); color:#fff; font:inherit; font-weight:600; cursor:pointer; }
+  button:disabled { opacity:.5; cursor:wait; }
+  button.ghost { background:transparent; color:var(--blue); border:1px solid var(--line); }
+  header button { padding:6px 12px; }
+
+  .banner { display:flex; gap:12px; align-items:flex-start; padding:14px; border-radius:10px; border-left:5px solid var(--grey); background:var(--bg); }
+  .banner.ok { border-color:var(--green); background:var(--green-bg); }
+  .banner.caution { border-color:var(--amber); background:var(--amber-bg); }
+  .banner.act_now { border-color:var(--red); background:var(--red-bg); }
+  .banner .ic { font-size:22px; line-height:1.1; }
+  .banner .hl { font-size:17px; font-weight:650; line-height:1.3; }
+  .banner .tr { font-size:12px; color:var(--mute); margin-top:2px; }
+  .summary { margin:12px 2px 0; }
+  .chg { list-style:none; margin:0; padding:0; }
+  .chg li { display:flex; gap:9px; padding:5px 0; border-top:1px solid var(--line); }
+  .chg li:first-child { border-top:0; }
+  .arrow { font-weight:700; width:16px; text-align:center; flex:none; }
+  .better .arrow { color:var(--green); } .worse .arrow { color:var(--red); } .neutral .arrow { color:var(--mute); }
+  .act { display:flex; gap:12px; padding:10px 0; border-top:1px solid var(--line); }
+  .act:first-child { border-top:0; }
+  .num { flex:none; width:22px; height:22px; border-radius:50%; background:var(--blue); color:#fff; font-size:12px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px; }
+  .act .t { font-weight:600; } .act .w { color:var(--mute); font-size:13px; }
+  .gb { margin-left:auto; flex:none; align-self:flex-start; background:var(--green-bg); color:var(--green); font-weight:650; font-size:12px; padding:2px 8px; border-radius:99px; white-space:nowrap; }
+  code { font:12px ui-monospace,SFMono-Regular,Menlo,monospace; background:var(--bg); border:1px solid var(--line); padding:2px 6px; border-radius:5px; }
+  .cmd { margin-top:5px; display:flex; gap:6px; align-items:center; flex-wrap:wrap; }
+  .cmd button { padding:2px 8px; font-size:11px; }
+  .after { margin-top:10px; padding:10px 12px; border-radius:8px; background:var(--bg); font-size:13px; }
+  .modelrow { display:flex; gap:10px; align-items:baseline; }
+  .chip { font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.04em; padding:2px 8px; border-radius:99px; background:var(--line); color:var(--mute); flex:none; }
+  .chip.safe { background:var(--green-bg); color:var(--green); } .chip.tight { background:var(--amber-bg); color:var(--amber); }
+  .chip.wont_fit { background:var(--red-bg); color:var(--red); }
+  .meta { color:var(--mute); font-size:12px; margin-top:14px; }
+  .err { margin-top:10px; padding:8px 12px; border-radius:8px; background:var(--amber-bg); color:var(--amber); font-size:13px; }
+  .running { display:flex; align-items:center; gap:10px; padding:10px 12px; margin-bottom:12px; border-radius:8px; background:var(--bg); }
+  .spin { width:14px; height:14px; border:2px solid var(--line); border-top-color:var(--blue); border-radius:50%; animation:sp 0.8s linear infinite; }
+  @keyframes sp { to { transform:rotate(360deg); } }
+  .empty { color:var(--mute); padding:8px 0; }
+  .live { margin-top:14px; padding:10px 12px; border-radius:8px; background:var(--bg); font-size:13px; }
+  .live b.up { color:var(--red); } .live b.down { color:var(--green); }
+  .mrow { display:flex; gap:10px; align-items:baseline; padding:6px 0; border-top:1px solid var(--line); }
+  .mrow:first-child { border-top:0; } .mrow .mn { font-weight:600; word-break:break-all; } .mrow .mg { margin-left:auto; white-space:nowrap; font-variant-numeric:tabular-nums; }
+
+  .tl { list-style:none; margin:0; padding:0; }
+  .tl li { display:flex; gap:10px; align-items:center; padding:6px 0; border-top:1px solid var(--line); font-size:13px; }
+  .tl li:first-child { border-top:0; }
+  .dot { width:10px; height:10px; border-radius:50%; flex:none; background:var(--grey); }
+  .dot.ok { background:var(--green); } .dot.caution { background:var(--amber); } .dot.act_now { background:var(--red); }
+  .tl .tm { color:var(--mute); width:64px; flex:none; font-variant-numeric:tabular-nums; }
+
+  .bar { display:flex; height:22px; border-radius:6px; overflow:hidden; background:var(--grey); }
+  .bar > div { height:100%; transition:width .5s; }
+  .legend { display:flex; flex-wrap:wrap; gap:6px 16px; margin-top:10px; font-size:12px; color:var(--mute); }
+  .legend i { display:inline-block; width:9px; height:9px; border-radius:2px; margin-right:5px; vertical-align:-1px; }
+  .stats { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:14px; }
+  .stat b { display:block; font-size:20px; font-weight:650; font-variant-numeric:tabular-nums; }
+  .stat span { color:var(--mute); font-size:12px; }
+  .charts { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:14px; }
+  .chart svg { width:100%; height:70px; display:block; }
+  .chart .cap { display:flex; justify-content:space-between; font-size:12px; color:var(--mute); margin-bottom:4px; }
+  table { width:100%; border-collapse:collapse; }
+  td { padding:5px 0; border-top:1px solid var(--line); font-variant-numeric:tabular-nums; }
+  tr:first-child td { border-top:0; }
+  td.n { text-align:right; color:var(--mute); width:90px; } td.d { text-align:right; width:70px; font-size:12px; font-weight:650; } td.b { width:30%; }
+  td.d.up { color:var(--red); } td.d.down { color:var(--green); }
+  .mini { height:8px; background:var(--line); border-radius:4px; overflow:hidden; } .mini div { height:100%; background:var(--blue); }
+  .tag { font-size:11px; padding:1px 6px; border-radius:4px; background:var(--line); color:var(--mute); margin-left:6px; }
+  .row { display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  input[type=number] { width:90px; padding:7px 9px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
+  .fit { margin-top:12px; padding:10px 12px; border-radius:8px; border-left:4px solid var(--grey); background:var(--bg); }
+  .fit.safe { border-color:var(--green); } .fit.tight { border-color:var(--amber); }
+  .fit.will_swap,.fit.exceeds_gpu_limit { border-color:var(--red); }
+  .tabs { display:flex; gap:4px; margin-left:8px; }
+  .tabs button { background:transparent; color:var(--mute); padding:6px 12px; border:0; }
+  .tabs button.on { background:var(--card); color:var(--ink); border:1px solid var(--line); }
+  .opt { display:block; padding:10px 12px; border:1px solid var(--line); border-radius:10px; margin-bottom:8px; cursor:pointer; }
+  .opt:has(input:checked) { border-color:var(--blue); background:var(--bg); }
+  .opt input { margin-right:8px; }
+  .warnbox { margin:10px 0; padding:10px 12px; border-radius:8px; background:var(--amber-bg); color:var(--ink); border-left:4px solid var(--amber); font-size:13px; }
+  .field { display:flex; flex-wrap:wrap; gap:8px 12px; align-items:center; margin:8px 0; }
+  .field > label { min-width:170px; color:var(--mute); font-size:13px; }
+  input[type=text], input[type=password], input[type=time], select { padding:7px 9px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--ink); font:inherit; }
+  input[type=text], input[type=password] { min-width:280px; }
+  .seg { display:inline-flex; border:1px solid var(--line); border-radius:8px; overflow:hidden; }
+  .seg label { padding:6px 14px; cursor:pointer; border-left:1px solid var(--line); }
+  .seg label:first-child { border-left:0; }
+  .seg label:has(input:checked) { background:var(--blue); color:#fff; }
+  .seg input { display:none; }
+  table.est { font-size:13px; } table.est th { text-align:right; font-weight:600; color:var(--mute); font-size:12px; padding:4px 8px; }
+  table.est td { text-align:right; padding:6px 8px; } table.est td:first-child, table.est th:first-child { text-align:left; }
+  table.est tr.sel td { background:var(--bg); font-weight:650; }
+  .okmsg { color:var(--green); font-size:12px; } .errmsg { color:var(--red); font-size:12px; }
+  .spend { height:8px; background:var(--line); border-radius:4px; overflow:hidden; width:220px; } .spend div { height:100%; background:var(--amber); }
+  .ml { display:flex; gap:8px; margin:4px 0; } .ml input[type=text] { min-width:0; width:200px; } .ml input[type=number] { width:80px; }
+  .chips { display:flex; flex-wrap:wrap; gap:6px; margin-top:10px; }
+  .chips button { padding:3px 10px; font-size:12px; }
+  #saved { position:fixed; right:18px; bottom:18px; background:var(--green); color:#fff; padding:6px 14px; border-radius:8px; opacity:0; transition:opacity .3s; pointer-events:none; }
+  #saved.show { opacity:1; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div><h1>WeightRoom</h1><div class="sub" id="chip">…</div></div>
+    <div class="tabs"><button id="tab-dash" class="on">Dashboard</button><button id="tab-setup">Setup</button></div>
+    <div class="pill" id="pill">connecting…</div>
+    <button id="check" disabled>Check now</button>
+    <button class="ghost" id="quit" title="Stop monitoring and notifications">Quit</button>
+  </header>
+
+  <div id="view-dash">
+
+  <section class="card" id="analysis"><div class="empty">Loading…</div></section>
+
+  <section class="card">
+    <h2>Local models running</h2>
+    <div id="models"></div>
+  </section>
+
+  <section class="card">
+    <h2>Before you load a model</h2>
+    <div class="row">
+      <label for="gb">Model weights (GB)</label>
+      <input type="number" id="gb" min="0" step="0.5" placeholder="e.g. 16">
+      <span class="sub">Updates as you type. The next check takes it into account.</span>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="fit" id="fit" hidden></div>
+  </section>
+
+  <section class="card" id="timeline-card" hidden>
+    <h2>Check history</h2>
+    <ul class="tl" id="timeline"></ul>
+  </section>
+
+  <section class="card">
+    <h2>Memory now</h2>
+    <div class="bar" id="bar"></div>
+    <div class="legend" id="legend"></div>
+    <div class="stats" id="stats"></div>
+  </section>
+
+  <section class="card">
+    <h2>Last hour</h2>
+    <div class="charts">
+      <div class="chart"><div class="cap"><span>Available memory</span><b id="c1v"></b></div><svg id="c1" viewBox="0 0 300 70" preserveAspectRatio="none"></svg></div>
+      <div class="chart"><div class="cap"><span>Swap used</span><b id="c2v"></b></div><svg id="c2" viewBox="0 0 300 70" preserveAspectRatio="none"></svg></div>
+      <div class="chart"><div class="cap"><span>Swap-out rate</span><b id="c3v"></b></div><svg id="c3" viewBox="0 0 300 70" preserveAspectRatio="none"></svg></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Top memory users <span class="sub">(resident memory by app; change vs. last check)</span></h2>
+    <table id="procs"></table>
+    <div id="vms" style="margin-top:12px"></div>
+  </section>
+  </div><!-- /view-dash -->
+
+  <div id="view-setup" hidden>
+    <section class="card">
+      <h2>1 · Claude connection</h2>
+      <label class="opt"><input type="radio" name="backend" value="cli"><b>Claude subscription</b> (Pro / Max, through the <code>claude</code> command)
+        <span class="sub" id="cli-status"></span>
+        <div class="sub">No per-request charge. Every check counts toward your plan's usage limits.</div></label>
+      <label class="opt"><input type="radio" name="backend" value="api"><b>Anthropic API key</b>
+        <div class="sub">Pay per token, billed to your Anthropic account.</div></label>
+      <div id="api-box" hidden>
+        <div class="warnbox"><b>⚠ Higher costs with the API.</b> Every check is billed per token to your Anthropic account, with no plan limit to stop it.
+          The larger models cost 20 to 80 times more per check than Haiku. <span id="api-warn-est"></span> Set a monthly cap below: automatic checks stop when it is reached.</div>
+        <div class="field"><label for="key">API key</label><input type="password" id="key" placeholder="sk-ant-…" autocomplete="off">
+          <button id="key-save">Save key</button><button class="ghost" id="key-test">Test key</button><button class="ghost" id="key-clear">Remove</button></div>
+        <div class="sub" id="key-status"></div>
+        <div class="sub">Stored in the macOS Keychain, never in a file or sent anywhere except to Anthropic. The test makes one tiny Haiku request (a fraction of a cent).</div>
+        <div class="field"><label for="cap">Monthly cap (USD, 0 = none)</label><input type="number" id="cap" min="0" step="1" style="width:90px">
+          <div class="spend"><div id="spendbar" style="width:0"></div></div><span class="sub" id="spendtxt"></span></div>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2 · Model</h2>
+      <div class="field"><label for="model">Model used for checks</label><select id="model"></select><span class="sub" id="model-note"></span></div>
+      <div class="sub" id="model-env" hidden>A WEIGHTROOM_MODEL / WEIGHTROOM_BACKEND environment variable is set and overrides this choice.</div>
+    </section>
+
+    <section class="card">
+      <h2>3 · Cost estimate</h2>
+      <div class="sub" id="est-intro" style="margin-bottom:8px"></div>
+      <table class="est" id="est"></table>
+      <div class="sub" id="est-foot" style="margin-top:8px"></div>
+    </section>
+
+    <section class="card">
+      <h2>4 · When to ask Claude</h2>
+      <div class="field"><label>Sensitivity</label><span class="seg" id="sens">
+        <label><input type="radio" name="sens" value="calm">Calm</label><label><input type="radio" name="sens" value="normal">Normal</label><label><input type="radio" name="sens" value="eager">Eager</label></span></div>
+      <div class="sub" id="sens-note"></div>
+      <div class="field"><label for="gap">Minimum minutes between checks</label><input type="number" id="gap" min="1" max="240" style="width:80px"></div>
+      <div class="field"><label for="dlim">Automatic checks per day, at most</label><input type="number" id="dlim" min="1" max="500" style="width:80px"></div>
+      <div class="sub">A check only runs when something gets worse (status, memory drop, swap, app growth, a model starting or stopping). Checking by hand is never limited.</div>
+    </section>
+
+    <section class="card">
+      <h2>5 · Apps to watch</h2>
+      <div class="field"><label for="apps">Always shown and named to Claude</label><input type="text" id="apps" style="min-width:420px"></div>
+      <div class="sub">Comma-separated app names, as in the memory table.</div>
+    </section>
+
+    <section class="card">
+      <h2>6 · Model planning</h2>
+      <div class="field"><label for="over">Cache / overhead allowance (GB)</label><input type="number" id="over" min="0" step="0.5" style="width:80px"></div>
+      <div class="field"><label for="gpu">GPU memory limit (GB)</label><input type="number" id="gpu" min="0" step="0.5" style="width:80px"><span class="sub" id="gpu-note"></span></div>
+      <div class="field" style="align-items:flex-start"><label>Your usual models</label><div><div id="usual"></div><button class="ghost" id="usual-add" style="margin-top:4px">Add model</button></div></div>
+      <div class="sub">Usual models appear as one-click buttons in the planner on the Dashboard.</div>
+    </section>
+
+    <section class="card">
+      <h2>7 · Notifications</h2>
+      <div class="field"><label for="nlev">Notify me when</label><select id="nlev"><option value="caution">Memory gets tight or critical</option><option value="act_now">Only when I must act now</option><option value="off">Never</option></select></div>
+      <div class="field"><label>Quiet hours</label><input type="time" id="qs"> to <input type="time" id="qe"><span class="sub">no notifications in this window (leave empty for none)</span></div>
+    </section>
+
+    <section class="card">
+      <h2>8 · System</h2>
+      <div class="field"><label for="login">Start WeightRoom at login</label><input type="checkbox" id="login"></div>
+      <div class="field"><label for="mbs">Menu bar item</label><select id="mbs"><option value="dot">Coloured dot only (narrowest)</option><option value="gb">Dot and free memory (wider)</option></select>
+        <span class="sub">If you cannot see the item, your menu bar is probably full: keep the dot only, or remove other menu bar items.</span></div>
+    </section>
+
+    <section class="card">
+      <h2>9 · Privacy and data</h2>
+      <div class="sub" style="font-size:13px;color:var(--ink)">Each check sends Claude only: memory numbers and trends, app names with their resident memory, the names and memory of Parallels VMs, the names, sizes and memory of detected local models, your planned model size, and its own previous advice.
+        It never sends file contents, tab titles, command lines or your API key.</div>
+      <div class="sub" style="margin-top:8px">Data lives in <code id="datadir"></code>: settings, check history and a usage ledger (token counts).</div>
+      <div class="field"><button class="ghost" id="clear-hist">Clear check history</button></div>
+    </section>
+  </div>
+  <div id="saved">Saved</div>
+</main>
+
+<script>
+const $ = id => document.getElementById(id);
+const fmt = (n, d = 1) => Number(n).toFixed(d);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const COL = {app:'--blue', wired:'--violet', comp:'--amber', free:'--grey'};
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const clock = t => new Date(t * 1000).toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+const post = (path, body) => fetch(path, {method:'POST', headers:{'X-WeightRoom':'1','Content-Type':'application/json'}, body:JSON.stringify(body||{})}).then(r => r.json());
+let last = null, timer = null;
+
+function spark(id, vals, color, floor) {
+  const svg = $(id); if (vals.length < 2) { svg.innerHTML = ''; return; }
+  const max = Math.max(floor, ...vals), W = 300, H = 70;
+  const pts = vals.map((v, i) => `${(i / (vals.length - 1) * W).toFixed(1)},${(H - 4 - v / max * (H - 8)).toFixed(1)}`);
+  svg.innerHTML = `<polyline points="${pts.join(' ')} ${W},${H} 0,${H}" fill="${color}" fill-opacity=".12" stroke="none"/>` +
+                  `<polyline points="${pts.join(' ')}" fill="none" stroke="${color}" stroke-width="1.8" vector-effect="non-scaling-stroke"/>`;
+}
+
+const ICON = {ok:'✓', caution:'!', act_now:'⚠'};
+const TREND = {improving:'▲ improving', stable:'● stable', worsening:'▼ worsening', first_check:'first check'};
+const ARROW = {better:'▲', worse:'▼', neutral:'•'};
+const MODEL = {safe:'Safe to load', tight:'Tight', wont_fit:"Won't fit as is", no_model:'No model planned'};
+
+function renderAnalysis(d) {
+  const c = d.latest, box = $('analysis');
+  let h = '<h2>Claude\'s analysis</h2>';
+  if (d.running_since) h += `<div class="running"><span class="spin"></span><span>Claude is analysing the situation… <b id="elapsed">0</b>s</span></div>`;
+  if (!c) {
+    h += `<div class="empty">${d.ai.available ? 'No Claude request has been made yet. WeightRoom asks Claude only when something significant changes (or when you press <b>Check now</b>).'
+         : 'Claude is not available (no <code>claude</code> CLI or API key). Press Check now for rule-based results.'}</div>`;
+    box.innerHTML = h + liveStrip(d); return;
+  }
+  const a = c.analysis, dl = c.delta;
+  h += `<div class="banner ${a.level}"><div class="ic">${ICON[a.level]}</div><div>
+          <div class="hl">${esc(a.headline)}</div><div class="tr">${TREND[a.trend] || ''}</div></div></div>`;
+  if (a.summary) h += `<p class="summary">${esc(a.summary)}</p>`;
+
+  if (a.changes.length) {
+    h += `<h3>What changed${dl ? ` in the last ${fmt(dl.minutes_since_previous, 0)} min` : ''}</h3><ul class="chg">` +
+      a.changes.map(x => `<li class="${x.direction}"><span class="arrow">${ARROW[x.direction]}</span><span>${esc(x.text)}</span></li>`).join('') + '</ul>';
+  } else if (dl && !dl.significant) {
+    h += `<h3>What changed</h3><div class="empty">Nothing significant since the previous check.</div>`;
+  }
+
+  if (a.actions.length) {
+    h += '<h3>Do this next</h3>' + a.actions.map((x, i) => `<div class="act"><div class="num">${i + 1}</div><div style="flex:1;min-width:0">
+        <div class="t">${esc(x.title)}</div><div class="w">${esc(x.why)}</div>
+        ${x.command ? `<div class="cmd"><code>${esc(x.command)}</code><button class="ghost copy" data-cmd="${esc(x.command)}">Copy</button></div>` : ''}</div>
+        ${x.frees_gb ? `<div class="gb">frees ~${fmt(x.frees_gb)} GB</div>` : ''}</div>`).join('');
+    if (a.after_actions_available_gb != null)
+      h += `<div class="after">If you do these, about <b>${fmt(a.after_actions_available_gb)} GB</b> would be available (now ${fmt(d.now.avail_gb)} GB).</div>`;
+  } else if (a.level === 'ok') {
+    h += '<h3>Do this next</h3><div class="empty">Nothing needed right now.</div>';
+  }
+
+  if (a.model.verdict !== 'no_model' || a.model.note)
+    h += `<h3>Planned model</h3><div class="modelrow"><span class="chip ${a.model.verdict}">${MODEL[a.model.verdict]}</span><span>${esc(a.model.note)}</span></div>`;
+  if (c.error) h += `<div class="err">Claude could not be reached for this check, so these are rule-based results: ${esc(c.error)}</div>`;
+
+  const trig = {change:'triggered by a significant change', start:'first check', manual:'manual'}[c.trigger] || c.trigger;
+  const ago = Math.max(0, Math.round((Date.now() / 1000 - c.t) / 60));
+  h += `<div class="meta">${c.source === 'claude' ? 'Claude' : 'Rule-based'} · ${trig} · ${clock(c.t)} (${ago ? ago + ' min ago' : 'just now'})` +
+       (dl ? ` · compared with ${clock(c.t - dl.minutes_since_previous * 60)}` : '') +
+       '</div>' + liveStrip(d, c);
+  box.innerHTML = h;
+}
+
+function liveStrip(d, c) {
+  const l = d.live_delta, u = d.usage; let t;
+  const sg = (v, unit, goodDown) => `<b class="${Math.abs(v) < 0.05 ? '' : ((v > 0) === goodDown ? 'up' : 'down')}">${v > 0 ? '+' : ''}${fmt(v)} ${unit}</b>`;
+  if (l) {
+    t = `Since this check (${fmt(l.minutes_since_previous, 0)} min): available ${sg(l.avail_gb_delta, 'GB', false)} · swap ${sg(l.swap_used_gb_delta, 'GB', true)}` +
+        (l.models_started.length ? ` · started: ${esc(l.models_started.join(', '))}` : '') + (l.models_stopped.length ? ` · stopped: ${esc(l.models_stopped.join(', '))}` : '') + '. ';
+  } else t = '';
+  if (d.running_since) t += '';
+  else if (d.waiting && d.waiting.note) t += `Significant change seen, but ${esc(d.waiting.note)}.`;
+  else if (d.waiting) t += `Change detected (${esc(d.waiting.reasons.slice(0, 2).join('; '))}); Claude will be asked ${d.waiting.at > Date.now() / 1000 + 20 ? 'at ~' + clock(d.waiting.at) : 'in a moment'} if it persists.`;
+  else if (!d.ai.available) t += 'Claude is unavailable, so automatic checks are off.';
+  else t += 'No significant change, so Claude is not being asked.';
+  return `<div class="live">${t}<div class="sub" style="margin-top:4px">Claude requests in the last 24 h: ${u.auto_today} automatic (limit ${u.daily_limit}), ${u.manual_today} manual. Automatic checks run only on significant worsening, at least ${u.min_gap_minutes} min apart.` +
+    (u.month_spend != null ? `<br>API spend this month: <b>${usd(u.month_spend)}</b>${u.monthly_cap ? ' of ' + usd(u.monthly_cap) + ' cap' : ''}.` : '') + '</div></div>';
+}
+
+function renderModels(d) {
+  const m = d.models;
+  $('models').innerHTML = m.length ? m.map(x => `<div class="mrow"><span class="tag" style="margin:0">${esc(x.runner)}</span>
+      <span class="mn">${x.model ? esc(x.model) : '<span class="sub">model not identified</span>'}</span>
+      <span class="mg">${x.weights_gb ? fmt(x.weights_gb) + ' GB weights' : ''}${x.weights_gb && x.rss_gb ? ' · ' : ''}${x.rss_gb ? fmt(x.rss_gb) + ' GB resident' : ''}</span></div>`).join('')
+    : '<div class="empty">None detected. WeightRoom looks for llama.cpp, Ollama, LM Studio, MLX, vLLM, Unsloth and large Python/Jupyter processes.</div>';
+}
+
+function renderFit(f, s) {
+  const box = $('fit');
+  if (!f) { box.hidden = true; return; }
+  const msg = {safe:'Safe to load.', tight:'Tight: it will fit, with little cushion. Free some memory first.',
+    will_swap:`It will swap. Free about ${f.free_up_gb} GB first.`,
+    exceeds_gpu_limit:`Needs more than the GPU can wire (~${f.gpu_limit_gb} GB). Use a smaller or more quantised model.`}[f.verdict];
+  box.hidden = false; box.className = 'fit ' + f.verdict;
+  box.innerHTML = `<b>${msg}</b><br><span class="sub">${f.model_gb} GB weights → ~${f.need_gb} GB needed with cache/overhead · ${fmt(s.avail_gb)} GB available · headroom ${f.headroom_gb} GB` +
+    (f.running_models_gb ? ` · ${f.running_models_gb} GB held by running models (headroom if unloaded: ${f.headroom_if_unloaded_gb} GB)` : '') + '</span>';
+}
+
+function render(d) {
+  last = d; const s = d.now; if (!s) return;
+  $('chip').textContent = `${d.chip} · ${fmt(s.total_gb, 0)} GB unified memory · local sample every ${d.interval}s · Claude: ${d.ai.model_label} via ${d.ai.backend === 'api' ? 'API key' : 'subscription'}`;
+  const pill = $('pill'); pill.className = 'pill ' + s.status;
+  pill.textContent = {green:'Healthy', amber:'Getting tight', red:'Critical'}[s.status];
+  pill.title = s.reasons.join('; ');
+  $('check').disabled = !!d.running_since;
+  $('check').textContent = d.running_since ? 'Checking…' : 'Check now';
+
+  renderAnalysis(d);
+  renderModels(d);
+
+  const parts = [['App', s.app_gb, 'app'], ['Wired', s.wired_gb, 'wired'], ['Compressed', s.compressed_gb, 'comp'], ['Available', s.avail_gb, 'free']];
+  $('bar').innerHTML = parts.map(p => `<div style="width:${p[1] / s.total_gb * 100}%;background:var(${COL[p[2]]})"></div>`).join('');
+  $('legend').innerHTML = parts.map(p => `<span><i style="background:var(${COL[p[2]]})"></i>${p[0]} ${fmt(p[1])} GB</span>`).join('') +
+                          `<span>File cache ${fmt(s.cache_gb)} GB (reclaimable)</span>`;
+  const pr = {1:'Normal', 2:'Warn', 4:'Critical'}[s.pressure] || s.pressure;
+  $('stats').innerHTML = [
+    [fmt(s.avail_gb) + ' GB', 'available before swapping'], [fmt(s.swap_used_gb) + ' GB', 'swap in use'],
+    [fmt(s.swapout_mbs) + ' MB/s', 'swap-out now'], [pr, 'system pressure'],
+  ].map(x => `<div class="stat"><b>${x[0]}</b><span>${x[1]}</span></div>`).join('');
+
+  const h = d.history;
+  spark('c1', h.map(x => x[1]), css('--blue'), 1);
+  spark('c2', h.map(x => x[2]), css('--amber'), 1);
+  spark('c3', h.map(x => x[3]), css('--red'), 5);
+  $('c1v').textContent = fmt(s.avail_gb) + ' GB'; $('c2v').textContent = fmt(s.swap_used_gb) + ' GB'; $('c3v').textContent = fmt(s.swapout_mbs) + ' MB/s';
+
+  const top = Math.max(...d.groups.map(g => g.gb), 0.1);
+  $('procs').innerHTML = d.groups.map(g => {
+    const dd = g.prev_gb == null ? null : g.gb - g.prev_gb;
+    const dc = dd == null || Math.abs(dd) < 0.1 ? '' : `<td class="d ${dd > 0 ? 'up' : 'down'}">${dd > 0 ? '▲ +' : '▼ '}${fmt(dd)}</td>`;
+    return `<tr><td>${esc(g.name)}${g.tracked ? '<span class="tag">watched</span>' : ''}${g.llm ? '<span class="tag">LLM?</span>' : ''}</td>
+      <td class="b"><div class="mini"><div style="width:${g.gb / top * 100}%"></div></div></td><td class="n">${fmt(g.gb, 2)} GB</td>${dc || '<td class="d"></td>'}</tr>`; }).join('');
+  $('vms').innerHTML = d.vms.length ? '<h2>Parallels VMs</h2>' + d.vms.map(v => `<div>${esc(v.name)} <span class="tag">${esc(v.state)}</span> <span class="sub">${v.ram_gb} GB assigned</span></div>`).join('') : '';
+
+  if (document.activeElement !== $('gb') && d.model_gb) $('gb').value = d.model_gb;
+  renderFit(d.fit, s);
+
+  $('timeline-card').hidden = d.timeline.length === 0;
+  $('timeline').innerHTML = d.timeline.slice().reverse().map(t =>
+    `<li><span class="dot ${t.level}"></span><span class="tm">${clock(t.t)}</span><span style="flex:1">${esc(t.headline)}</span>
+     <span class="sub">${TREND[t.trend] || ''}${t.source === 'local' ? ' · rule-based' : ''}</span></li>`).join('');
+}
+
+async function tick() {
+  try { render(await (await fetch('/api/state')).json()); }
+  catch (e) { console.error(e); $('pill').textContent = 'offline'; $('pill').className = 'pill'; }
+  clearTimeout(timer); timer = setTimeout(tick, last && last.running_since ? 2000 : 5000);
+}
+setInterval(() => { const el = $('elapsed'); if (el && last && last.running_since) el.textContent = Math.max(0, Math.round(Date.now() / 1000 - last.running_since)); }, 500);
+
+$('check').onclick = async () => {
+  $('check').disabled = true; let r = await post('/api/check');
+  if (r.blocked && confirm(`Blocked: ${r.blocked}.\nRun this check anyway?`)) r = await post('/api/check', {force: true});
+  tick();
+};
+document.addEventListener('click', e => {
+  const b = e.target.closest('.copy'); if (!b) return;
+  const done = () => { b.textContent = 'Copied'; setTimeout(() => b.textContent = 'Copy', 1500); };
+  (navigator.clipboard ? navigator.clipboard.writeText(b.dataset.cmd) : Promise.reject()).then(done, () => {
+    const t = document.createElement('textarea'); t.value = b.dataset.cmd; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); });
+});
+let dbt;
+$('gb').addEventListener('input', () => {
+  clearTimeout(dbt);
+  dbt = setTimeout(async () => { const r = await post('/api/model', {gb: parseFloat($('gb').value) || 0}); if (last && last.now) renderFit(r.fit, last.now); }, 300);
+});
+$('quit').onclick = async () => {
+  if (!confirm('Quit WeightRoom? Monitoring and notifications will stop.')) return;
+  await post('/api/quit').catch(() => {}); clearTimeout(timer);
+  $('pill').textContent = 'stopped'; $('pill').className = 'pill';
+  document.querySelector('main').style.opacity = .4; $('quit').hidden = true; $('check').hidden = true;
+};
+
+// ---------- tabs
+function showTab(name) {
+  $('view-dash').hidden = name !== 'dash'; $('view-setup').hidden = name !== 'setup';
+  $('tab-dash').classList.toggle('on', name === 'dash'); $('tab-setup').classList.toggle('on', name === 'setup');
+  $('check').hidden = name !== 'dash'; history.replaceState(null, '', name === 'setup' ? '#setup' : '#');
+  if (name === 'setup') loadSettings();
+}
+$('tab-dash').onclick = () => showTab('dash'); $('tab-setup').onclick = () => showTab('setup');
+window.addEventListener('hashchange', () => showTab(location.hash === '#setup' ? 'setup' : 'dash'));
+
+// ---------- setup
+let S = null;
+const usd = v => v == null ? '–' : v < 0.1 ? '$' + v.toFixed(3) : '$' + v.toFixed(2);
+const setVal = (id, v) => { const el = $(id); if (el !== document.activeElement) el.value = v ?? ''; };
+let savedT;
+function flash(msg) { const el = $('saved'); el.textContent = msg || 'Saved'; el.classList.add('show'); clearTimeout(savedT); savedT = setTimeout(() => el.classList.remove('show'), 1400); }
+async function save(patch) {
+  const r = await post('/api/settings', patch);
+  if (!r.ok) { alert(r.error || 'Could not save'); } else flash();
+  await loadSettings(); tick();
+}
+function effModel() { return S.settings['model_' + S.backend]; }
+
+async function loadSettings() {
+  S = await (await fetch('/api/settings')).json();
+  const st = S.settings, be = S.backend;
+  document.querySelectorAll('input[name=backend]').forEach(r => r.checked = r.value === be);
+  $('cli-status').textContent = S.cli_found ? '· claude command found' : '· claude command NOT found';
+  $('api-box').hidden = be !== 'api';
+  $('key-status').innerHTML = S.key_hint ? `<span class="okmsg">Key saved: ${esc(S.key_hint)}</span>` : '<span class="errmsg">No key saved yet.</span>';
+  setVal('cap', st.monthly_cap_usd);
+  const sp = S.stats.month_spend, cap = st.monthly_cap_usd;
+  $('spendbar').style.width = cap > 0 ? Math.min(100, sp / cap * 100) + '%' : '0';
+  $('spendtxt').textContent = `${usd(sp)} spent this month${cap > 0 ? ' of ' + usd(cap) : ' (no cap)'}`;
+
+  $('model').innerHTML = S.models.map(m => `<option value="${m.id}">${esc(m.label)}: $${m.in} in / $${m.out} out per million tokens</option>`).join('');
+  $('model').value = effModel();
+  const m = S.models.find(x => x.id === effModel());
+  const er = S.estimates.rows.find(x => x.id === effModel());
+  $('model-note').textContent = m ? m.note : '';
+  $('model-env').hidden = !S.env_override;
+  $('api-warn-est').textContent = er ? `With ${m.label} at 8 checks a day you would pay about ${usd(er.typical)} a month.` : '';
+
+  // estimate table
+  const e = S.estimates, hasYours = e.rows.some(r => r.yours != null);
+  $('est-intro').textContent = be === 'api' ? 'What your usage would cost per month with the chosen setup. Highlighted row = selected model.'
+    : 'You are on your subscription, so none of this is charged per request. These API prices are shown for comparison and in case you switch to a key.';
+  $('est').innerHTML = `<tr><th>Model</th><th>Per check</th><th>Light<br>2 / day</th><th>Typical<br>8 / day</th><th>At your limit<br>${st.daily_limit} / day</th>${hasYours ? '<th>Your pattern<br>last 7 days</th>' : ''}</tr>` +
+    e.rows.map(r => `<tr class="${r.id === effModel() ? 'sel' : ''}"><td>${esc(r.label)}</td><td>${usd(r.per_check)}</td><td>${usd(r.light)}</td><td>${usd(r.typical)}</td><td>${usd(r.limit)}</td>${hasYours ? `<td>${usd(r.yours)}</td>` : ''}</tr>`).join('');
+  $('est-foot').textContent = `Per month (30 days). Assumes ${e.tokens_in} input and ${e.tokens_out} output tokens per check (${e.measured ? 'measured from your recent API checks' : 'an estimate until real usage is measured'}). Prices: ${S.price_source}. ` +
+    `This month so far: ${S.stats.month_checks} checks.` + (S.stats.per_day ? ` Recently ${S.stats.per_day} per day.` : '');
+
+  document.querySelectorAll('input[name=sens]').forEach(r => r.checked = r.value === st.sensitivity);
+  const t = S.sensitivity[st.sensitivity];
+  $('sens-note').textContent = `Ask Claude when available memory drops ${t[0]} GB, swap grows ${t[1]} GB, or an app grows ${t[2]} GB, or when the status worsens.`;
+  setVal('gap', st.min_gap_minutes); setVal('dlim', st.daily_limit);
+  setVal('apps', st.watched_apps.join(', '));
+  setVal('over', st.overhead_gb); setVal('gpu', st.gpu_limit_gb);
+  $('gpu-note').textContent = `empty = automatic (about ${S.gpu_default} GB on this Mac)`;
+  $('usual').innerHTML = st.usual_models.map((u, i) => `<div class="ml"><input type="text" data-i="${i}" data-k="name" value="${esc(u.name)}"><input type="number" data-i="${i}" data-k="gb" value="${u.gb}" step="0.5"> GB <button class="ghost rm" data-i="${i}">Remove</button></div>`).join('');
+  setVal('nlev', st.notify_level); setVal('mbs', st.menubar_style); setVal('qs', st.quiet_start); setVal('qe', st.quiet_end);
+  $('login').checked = S.login_item; $('datadir').textContent = S.data_dir;
+
+  $('chips').innerHTML = st.usual_models.map((u, i) => `<button class="ghost chip-m" data-gb="${u.gb}">${esc(u.name)} · ${u.gb} GB</button>`).join('');
+}
+
+document.querySelectorAll('input[name=backend]').forEach(r => r.onchange = () => save({backend: r.value}));
+$('model').onchange = () => save({['model_' + S.backend]: $('model').value});
+document.querySelectorAll('input[name=sens]').forEach(r => r.onchange = () => save({sensitivity: r.value}));
+const bind = (id, key, conv) => $(id).addEventListener('change', () => save({[key]: conv ? conv($(id).value) : $(id).value}));
+bind('cap', 'monthly_cap_usd', Number); bind('gap', 'min_gap_minutes', Number); bind('dlim', 'daily_limit', Number);
+bind('over', 'overhead_gb', Number); bind('gpu', 'gpu_limit_gb', v => v === '' ? null : Number(v));
+bind('apps', 'watched_apps', v => v.split(',').map(x => x.trim()).filter(Boolean));
+bind('nlev', 'notify_level'); bind('mbs', 'menubar_style'); bind('qs', 'quiet_start'); bind('qe', 'quiet_end');
+function usualFromDom() {
+  const rows = [...document.querySelectorAll('#usual .ml')].map(r => ({name: r.querySelector('[data-k=name]').value, gb: Number(r.querySelector('[data-k=gb]').value)}));
+  return rows.filter(r => r.name.trim());
+}
+$('usual').addEventListener('change', () => save({usual_models: usualFromDom()}));
+$('usual').addEventListener('click', e => { const b = e.target.closest('.rm'); if (!b) return; const rows = usualFromDom(); rows.splice(Number(b.dataset.i), 1); save({usual_models: rows}); });
+$('usual-add').onclick = () => {
+  const row = document.createElement('div'); row.className = 'ml';
+  row.innerHTML = '<input type="text" data-k="name" placeholder="Model name, e.g. Qwen3-8B 4-bit"><input type="number" data-k="gb" value="8" step="0.5"> GB <span class="sub">fill the name, then press Tab</span>';
+  $('usual').appendChild(row); row.querySelector('input').focus();
+};
+$('key-save').onclick = async () => { const r = await post('/api/key', {key: $('key').value.trim()}); if (!r.ok) alert(r.error); else { $('key').value = ''; flash('Key saved'); } loadSettings(); };
+$('key-clear').onclick = async () => { if (confirm('Remove the saved API key from the Keychain?')) { await post('/api/key', {clear: true}); loadSettings(); } };
+$('key-test').onclick = async () => { $('key-test').disabled = true; $('key-status').textContent = 'Testing…'; const r = await post('/api/key/test'); $('key-test').disabled = false;
+  $('key-status').innerHTML = r.ok ? `<span class="okmsg">Key works (test cost ${usd(r.cost_usd)}).</span>` : `<span class="errmsg">${esc(r.error)}</span>`; };
+$('login').onchange = async () => { const r = await post('/api/login-item', {enabled: $('login').checked}); if (!r.ok) alert(r.error); else flash(r.login_item ? 'Will start at login' : 'Login start removed'); };
+$('clear-hist').onclick = async () => { if (confirm('Delete the saved check history? Usage and cost totals are kept.')) { await post('/api/clear-history'); flash('History cleared'); tick(); } };
+$('chips').addEventListener('click', async e => { const b = e.target.closest('.chip-m'); if (!b) return; $('gb').value = b.dataset.gb;
+  const r = await post('/api/model', {gb: Number(b.dataset.gb)}); if (last && last.now) renderFit(r.fit, last.now); });
+
+loadSettings(); showTab(location.hash === '#setup' ? 'setup' : 'dash'); tick();
+</script>
+</body>
+</html>
