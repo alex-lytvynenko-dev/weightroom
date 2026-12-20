@@ -46,7 +46,10 @@ The status comes only from local numbers; it never waits for Claude.
 | System pressure | warn | critical |
 | Swap-out rate | above 0.5 MB/s | above 10 MB/s |
 | Available memory | below 20% of RAM | below 8% of RAM |
-| Swap in use | 1 GB or more | 4 GB or more |
+| Swap in use, while available memory is below 20% | 1 GB or more | 4 GB or more |
+| Swap-in rate | above 10 MB/s | |
+
+macOS keeps swapped-out pages on disk until something reads them back, so swap in use stays high long after a model is unloaded. With plenty of memory available that leftover swap is harmless, so it is listed as a note and does not change the status.
 
 Any red signal makes the status red; otherwise any amber signal makes it amber.
 

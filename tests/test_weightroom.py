@@ -49,7 +49,20 @@ class Evaluation(unittest.TestCase):
         self.assertEqual(m.classify(sample())[0], "green")
 
     def test_amber_on_swap_use(self):
-        self.assertEqual(m.classify(sample(swap_used_gb=1.5))[0], "amber")
+        self.assertEqual(m.classify(sample(avail_gb=4, swap_used_gb=1.5))[0], "amber")
+
+    def test_leftover_swap_with_free_memory_is_green(self):
+        # memory freed after a model unloads, but macOS still holds the old pages in swap
+        status, reasons = m.classify(sample(avail_gb=12, swap_used_gb=5))
+        self.assertEqual(status, "green")
+        self.assertIn("left over", reasons[-1])
+
+    def test_swap_counts_when_memory_is_tight(self):
+        self.assertEqual(m.classify(sample(avail_gb=4, swap_used_gb=5))[0], "red")
+        self.assertEqual(m.classify(sample(avail_gb=4, swap_used_gb=1.5))[0], "amber")
+
+    def test_amber_on_heavy_swap_in(self):
+        self.assertEqual(m.classify(sample(avail_gb=12, swap_used_gb=5, swapin_mbs=40))[0], "amber")
 
     def test_red_on_pressure_or_swapout(self):
         self.assertEqual(m.classify(sample(pressure=4))[0], "red")

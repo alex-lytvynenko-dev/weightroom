@@ -20,6 +20,7 @@ URL = f"http://127.0.0.1:{PORT}/"
 HERE = Path(__file__).resolve().parent
 DOT = {"green": "🟢", "amber": "🟡", "red": "🔴"}
 LEVEL = {"ok": "OK", "caution": "Caution", "act_now": "Act now"}
+STATUS_LEVEL = {"green": "ok", "amber": "caution", "red": "act_now"}
 
 
 class WeightRoomBar(rumps.App):
@@ -50,7 +51,13 @@ class WeightRoomBar(rumps.App):
         a = c["analysis"] if c else None
         rows: list = []
         if a:
-            rows.append((f"{LEVEL[a['level']]}: {a['headline']}"[:90], None))
+            # Improvements never trigger a (paid) Claude check, so the last verdict can be older and
+            # worse than what the monitor sees now. Label it as earlier instead of showing it as current.
+            stale = m.LEVELS.index(a["level"]) > m.LEVELS.index(STATUS_LEVEL[s["status"]])
+            prefix = f"Earlier ({m.datetime.fromtimestamp(c['t']):%H:%M}), " if stale else ""
+            rows.append((f"{prefix}{LEVEL[a['level']]}: {a['headline']}"[:90], None))
+            if stale:
+                rows.append((f"Now: {LEVEL[STATUS_LEVEL[s['status']]]}, {s['reasons'][0]}"[:90], None))
             rows.append((f"Trend: {a['trend'].replace('_', ' ')}  ·  checked {m.datetime.fromtimestamp(c['t']):%H:%M}", None))
         else:
             rows.append(("Local monitoring only (Claude not asked yet)", None))

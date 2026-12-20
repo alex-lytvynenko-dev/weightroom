@@ -297,6 +297,9 @@ function renderAnalysis(d) {
   const a = c.analysis, dl = c.delta;
   h += `<div class="banner ${a.level}"><div class="ic">${ICON[a.level]}</div><div>
           <div class="hl">${esc(a.headline)}</div><div class="tr">${TREND[a.trend] || ''}</div></div></div>`;
+  const nowLevel = {green:'ok', amber:'caution', red:'act_now'}[d.now && d.now.status];
+  if (nowLevel && Object.keys(ICON).indexOf(a.level) > Object.keys(ICON).indexOf(nowLevel))
+    h += `<div class="empty">This verdict is from ${clock(c.t)}. Memory has improved since then and is now ${esc(d.now.status)} (${esc(d.now.reasons[0])}). Press <b>Check now</b> for a fresh analysis.</div>`;
   if (a.summary) h += `<p class="summary">${esc(a.summary)}</p>`;
 
   if (a.changes.length) {

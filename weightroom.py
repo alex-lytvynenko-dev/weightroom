@@ -103,15 +103,24 @@ def classify(s: dict) -> tuple[str, list[str]]:
         red.append(f"only {s['avail_gb']:.1f} GB available ({s['avail_gb'] / total:.0%})")
     elif s["avail_gb"] < 0.20 * total:
         amber.append(f"available memory low: {s['avail_gb']:.1f} GB ({s['avail_gb'] / total:.0%})")
-    if s["swap_used_gb"] >= 4:
+    # macOS keeps swapped pages on disk until something touches them again, so "swap in use" stays
+    # high long after a model is unloaded. It only matters while memory is tight; with plenty free
+    # it is leftover from earlier and must not keep the status red.
+    tight = s["avail_gb"] < 0.20 * total
+    note: list[str] = []
+    if s["swap_used_gb"] >= 4 and tight:
         red.append(f"{s['swap_used_gb']:.1f} GB of swap in use")
-    elif s["swap_used_gb"] >= 1:
+    elif s["swap_used_gb"] >= 1 and tight:
         amber.append(f"{s['swap_used_gb']:.1f} GB of swap in use")
+    elif s["swap_used_gb"] >= 1:
+        note.append(f"{s['swap_used_gb']:.1f} GB of swap left over from earlier (harmless while memory is free)")
+    if s.get("swapin_mbs", 0) > 10:
+        amber.append(f"reading back from swap: {s['swapin_mbs']:.0f} MB/s")
     if red:
-        return "red", red + amber
+        return "red", red + amber + note
     if amber:
-        return "amber", amber
-    return "green", ["memory healthy"]
+        return "amber", amber + note
+    return "green", ["memory healthy"] + note
 
 
 def gpu_limit_gb(total_gb: float, wired_limit_mb: int = 0) -> float:
