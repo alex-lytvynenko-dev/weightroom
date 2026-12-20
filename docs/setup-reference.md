@@ -9,10 +9,13 @@ Open **Setup** in the window (or **Settings…** in the menu bar item). Changes 
 | Setting | Key | Values | Default |
 |---|---|---|---|
 | Connection | `backend` | `cli` (Claude subscription through the `claude` command), `api` (Anthropic API key) | `cli` if the `claude` command is found, otherwise `api` when a key is saved |
-| Claude model, subscription | `model_cli` | `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2` | `claude-sonnet-5-5` |
-| Claude model, API | `model_api` | same list | `claude-haiku-5-5` (cheapest) |
+| Model for regular (automatic) checks | `model_auto` | `claude-haiku-5-5`, `claude-sonnet-5-5`, `claude-opus-5-5`, `claude-fable-5-2` | `claude-haiku-5-5` |
+| Model for Check now | `model_manual` | same list | `claude-sonnet-5-5` |
+| Hand complicated cases to the Check now model | `escalate_auto` | `true`, `false` | `true` |
 
-The two models are stored separately, so switching connection does not silently move you to an expensive model.
+Automatic checks read a short snapshot that WeightRoom has already measured and compared, so the cheapest model is usually enough. Check now is what you press before loading a model, when the advice matters most, so it uses a stronger model.
+
+With `escalate_auto` on, the regular model marks a case as complicated when it sees real trade-offs (unloading a running model vs suspending the VM vs a smaller quant), a planned model that only just fits or exceeds the GPU limit, contradictory signals, or an unclear cause. The Check now model then analyses the same snapshot again and its answer is shown, with a note saying the case was handed over. A hand-over is one extra request: on the API it adds that model's per-check price, and it is skipped once the monthly cap is reached. It never happens when both models are the same or `WEIGHTROOM_MODEL` is set.
 
 The API key is not a setting: it lives in the macOS Keychain and is managed by **Save key**, **Test key** and **Remove key**.
 
@@ -80,7 +83,7 @@ Start at login writes `~/Library/LaunchAgents/local.weightroom.plist`. A change 
 | Variable | Meaning |
 |---|---|
 | `WEIGHTROOM_BACKEND` | `cli` or `api`; overrides the Setup choice. |
-| `WEIGHTROOM_MODEL` | Claude model id; overrides the Setup choice. |
+| `WEIGHTROOM_MODEL` | Claude model id; overrides both Setup models and turns off hand-over. |
 | `WEIGHTROOM_DATA_DIR` | Where settings and history are stored. |
 | `WEIGHTROOM_API_URL` | Alternative Messages API URL (for a proxy or a test double). |
 | `ANTHROPIC_API_KEY` | Used as the API key only if the Keychain has none. It is removed from the environment of the `claude` command so the subscription is used. |

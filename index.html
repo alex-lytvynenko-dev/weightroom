@@ -203,7 +203,10 @@
 
     <section class="card">
       <h2>2 · Model</h2>
-      <div class="field"><label for="model">Model used for checks</label><select id="model"></select><span class="sub" id="model-note"></span></div>
+      <div class="field"><label for="model">Regular checks (automatic)</label><select id="model"></select><span class="sub" id="model-note"></span></div>
+      <div class="field"><label for="model2">Check now (by hand)</label><select id="model2"></select><span class="sub" id="model2-note"></span></div>
+      <label class="opt"><input type="checkbox" id="esc"> <b>Hand complicated cases to the Check now model</b>
+        <div class="sub">When the regular model judges a situation complicated (trade-offs between unloading a model, suspending the VM or a smaller quant, a model that barely fits, contradictory signals), the Check now model takes a second look. That costs one extra request.</div></label>
       <div class="sub" id="model-env" hidden>A WEIGHTROOM_MODEL / WEIGHTROOM_BACKEND environment variable is set and overrides this choice.</div>
     </section>
 
@@ -326,7 +329,9 @@ function renderAnalysis(d) {
 
   const trig = {change:'triggered by a significant change', start:'first check', manual:'manual'}[c.trigger] || c.trigger;
   const ago = Math.max(0, Math.round((Date.now() / 1000 - c.t) / 60));
-  h += `<div class="meta">${c.source === 'claude' ? 'Claude' : 'Rule-based'} · ${trig} · ${clock(c.t)} (${ago ? ago + ' min ago' : 'just now'})` +
+  const mlabel = id => { const x = /^claude-(\w+)-(\d+)-(\d+)$/.exec(id || ''); return x ? x[1][0].toUpperCase() + x[1].slice(1) + ' ' + x[2] + '.' + x[3] : (id || ''); };
+  if (c.escalated_from) h += `<div class="sub" style="margin-top:6px">${esc(mlabel(c.escalated_from.model))} found this complicated${c.escalated_from.reason ? ' (' + esc(c.escalated_from.reason) + ')' : ''}, so ${esc(mlabel(c.model))} took a second look.</div>`;
+  h += `<div class="meta">${c.source === 'claude' ? 'Claude' + (c.model ? ' ' + esc(mlabel(c.model)) : '') : 'Rule-based'} · ${trig} · ${clock(c.t)} (${ago ? ago + ' min ago' : 'just now'})` +
        (dl ? ` · compared with ${clock(c.t - dl.minutes_since_previous * 60)}` : '') +
        '</div>' + liveStrip(d, c);
   box.innerHTML = h;
@@ -369,7 +374,7 @@ function renderFit(f, s) {
 
 function render(d) {
   last = d; const s = d.now; if (!s) return;
-  $('chip').textContent = `${d.chip} · ${fmt(s.total_gb, 0)} GB unified memory · local sample every ${d.interval}s · Claude: ${d.ai.model_label} via ${d.ai.backend === 'api' ? 'API key' : 'subscription'}`;
+  $('chip').textContent = `${d.chip} · ${fmt(s.total_gb, 0)} GB unified memory · local sample every ${d.interval}s · Claude: ${d.ai.model_label} (Check now: ${d.ai.manual_model_label}) via ${d.ai.backend === 'api' ? 'API key' : 'subscription'}`;
   const pill = $('pill'); pill.className = 'pill ' + s.status;
   pill.textContent = {green:'Healthy', amber:'Getting tight', red:'Critical'}[s.status];
   pill.title = s.reasons.join('; ');
@@ -463,7 +468,7 @@ async function save(patch) {
   if (!r.ok) { alert(r.error || 'Could not save'); } else flash();
   await loadSettings(); tick();
 }
-function effModel() { return S.settings['model_' + S.backend]; }
+function effModel() { return S.settings.model_auto; }
 
 async function loadSettings() {
   S = await (await fetch('/api/settings')).json();
@@ -477,8 +482,12 @@ async function loadSettings() {
   $('spendbar').style.width = cap > 0 ? Math.min(100, sp / cap * 100) + '%' : '0';
   $('spendtxt').textContent = `${usd(sp)} spent this month${cap > 0 ? ' of ' + usd(cap) : ' (no cap)'}`;
 
-  $('model').innerHTML = S.models.map(m => `<option value="${m.id}">${esc(m.label)}: $${m.in} in / $${m.out} out per million tokens</option>`).join('');
-  $('model').value = effModel();
+  const opts = S.models.map(m => `<option value="${m.id}">${esc(m.label)}: $${m.in} in / $${m.out} out per million tokens</option>`).join('');
+  $('model').innerHTML = opts; $('model2').innerHTML = opts;
+  $('model').value = effModel(); $('model2').value = st.model_manual;
+  $('esc').checked = st.escalate_auto;
+  const m2 = S.models.find(x => x.id === st.model_manual);
+  $('model2-note').textContent = m2 ? m2.note : '';
   const m = S.models.find(x => x.id === effModel());
   const er = S.estimates.rows.find(x => x.id === effModel());
   $('model-note').textContent = m ? m.note : '';
@@ -487,7 +496,7 @@ async function loadSettings() {
 
   // estimate table
   const e = S.estimates, hasYours = e.rows.some(r => r.yours != null);
-  $('est-intro').textContent = be === 'api' ? 'What your usage would cost per month with the chosen setup. Highlighted row = selected model.'
+  $('est-intro').textContent = be === 'api' ? 'What your usage would cost per month with the chosen setup. Highlighted row = regular-check model. Each hand-over to the Check now model adds that model\'s per-check price.'
     : 'You are on your subscription, so none of this is charged per request. These API prices are shown for comparison and in case you switch to a key.';
   $('est').innerHTML = `<tr><th>Model</th><th>Per check</th><th>Light<br>2 / day</th><th>Typical<br>8 / day</th><th>At your limit<br>${st.daily_limit} / day</th>${hasYours ? '<th>Your pattern<br>last 7 days</th>' : ''}</tr>` +
     e.rows.map(r => `<tr class="${r.id === effModel() ? 'sel' : ''}"><td>${esc(r.label)}</td><td>${usd(r.per_check)}</td><td>${usd(r.light)}</td><td>${usd(r.typical)}</td><td>${usd(r.limit)}</td>${hasYours ? `<td>${usd(r.yours)}</td>` : ''}</tr>`).join('');
@@ -509,7 +518,9 @@ async function loadSettings() {
 }
 
 document.querySelectorAll('input[name=backend]').forEach(r => r.onchange = () => save({backend: r.value}));
-$('model').onchange = () => save({['model_' + S.backend]: $('model').value});
+$('model').onchange = () => save({model_auto: $('model').value});
+$('model2').onchange = () => save({model_manual: $('model2').value});
+$('esc').onchange = () => save({escalate_auto: $('esc').checked});
 document.querySelectorAll('input[name=sens]').forEach(r => r.onchange = () => save({sensitivity: r.value}));
 const bind = (id, key, conv) => $(id).addEventListener('change', () => save({[key]: conv ? conv($(id).value) : $(id).value}));
 bind('cap', 'monthly_cap_usd', Number); bind('gap', 'min_gap_minutes', Number); bind('dlim', 'daily_limit', Number);

@@ -18,8 +18,8 @@ Dollars per million tokens (MTok), as used by the estimate. Check the [Anthropic
 
 | Model | Input | Output | Notes |
 |---|---|---|---|
-| Haiku 5.5 | $0.10 | $0.50 | Fastest and cheapest. Default for the API. |
-| Sonnet 5.5 | $2.00 | $10.00 | Balanced. Default for the subscription. |
+| Haiku 5.5 | $0.10 | $0.50 | Fastest and cheapest. Default for regular (automatic) checks. |
+| Sonnet 5.5 | $2.00 | $10.00 | Balanced. Default for Check now and for hand-overs. |
 | Opus 5.5 | $4.00 | $20.00 | More thorough reasoning. |
 | Fable 5.2 | $8.00 | $40.00 | Most capable, premium price. |
 
@@ -49,7 +49,9 @@ Examples at the default limits (at most 20 automatic checks a day, 30 days):
 | Opus 5.5 | about $4.75 a month | about $15.84 a month |
 | Fable 5.2 | about $9.50 a month | about $31.70 a month |
 
-Manual checks come on top.
+Manual checks come on top, priced at the Check now model (Sonnet 5.5 by default, about $0.013 each).
+
+**Hand-overs.** When a regular Haiku check finds a case complicated, Sonnet 5.5 analyses it again, which adds about $0.013 to that check. Even if every check were handed over, 6 checks a day would cost about $2.50 a month. In practice most checks are routine and stay on Haiku. You can turn hand-overs off in Setup → Model.
 
 ## Protecting yourself
 

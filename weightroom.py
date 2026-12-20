@@ -246,6 +246,8 @@ def clean_analysis(d: dict) -> dict:
         "model": {"verdict": pick(model.get("verdict"), ("safe", "tight", "wont_fit", "no_model"), "no_model"),
                   "note": str(model.get("note", ""))[:300]},
         "after_actions_available_gb": num(d.get("after_actions_available_gb")),
+        "escalate": d.get("escalate") is True,
+        "escalate_reason": str(d.get("escalate_reason") or "")[:200],
     }
 
 
@@ -310,7 +312,9 @@ DEFAULT_TOKENS = {"in": 2600, "out": 800}
 
 DEFAULTS = {
     "backend": None,  # "cli" (subscription) or "api"; None = cli when the claude CLI exists
-    "model_cli": "claude-sonnet-5-5", "model_api": "claude-haiku-5-5",
+    # Automatic checks read a short, pre-digested snapshot: the cheap model is enough, and it hands
+    # over to the "Check now" model when it judges the situation complicated (escalate_auto).
+    "model_auto": "claude-haiku-5-5", "model_manual": "claude-sonnet-5-5", "escalate_auto": True,
     "sensitivity": "normal", "min_gap_minutes": 5.0, "daily_limit": 20, "monthly_cap_usd": 5.0,
     "watched_apps": ["Claude", "Cursor", "Google Chrome", "Warp", "WhatsApp", "Parallels Desktop"],
     "overhead_gb": 2.0, "gpu_limit_gb": None, "usual_models": [],
@@ -342,9 +346,13 @@ def clean_setting(key: str, v):
         if v not in ("cli", "api"):
             raise ValueError("backend must be cli or api")
         return v
-    if key in ("model_cli", "model_api"):
+    if key in ("model_auto", "model_manual"):
         if v not in MODEL_IDS:
             raise ValueError("unknown model")
+        return v
+    if key == "escalate_auto":
+        if not isinstance(v, bool):
+            raise ValueError("escalate_auto must be true or false")
         return v
     if key == "sensitivity":
         if v not in SENSITIVITY:
@@ -480,8 +488,16 @@ def have_key() -> bool:
     return bool(shutil.which("claude")) if backend() == "cli" else bool(api_key())
 
 
-def current_model() -> str:
-    return os.environ.get("WEIGHTROOM_MODEL") or CFG.get("model_" + backend())
+def current_model(trigger: str = "manual") -> str:
+    """Model for a check: "manual" = Check now (and escalations), anything else = automatic."""
+    return os.environ.get("WEIGHTROOM_MODEL") or CFG.get("model_manual" if trigger == "manual" else "model_auto")
+
+
+def should_escalate(trigger: str, used_model: str, analysis: dict) -> bool:
+    """An automatic check hands over to the Check now model when it flagged the case as complicated."""
+    return (trigger != "manual" and CFG.get("escalate_auto") and bool(analysis.get("escalate"))
+            and not os.environ.get("WEIGHTROOM_MODEL") and used_model != current_model("manual")
+            and budget_block() is None)
 
 
 def claude_model_label(model_id: str) -> str:
@@ -944,8 +960,10 @@ class Monitor:
             "groups": self.groups, "vms": self.vms, "chip": self.chip,
             "fit": self.fit_now(cur), "models": self.models,
             "model_gb": self.model_gb, "interval": self.interval,
-            "ai": {"available": have_key(), "backend": backend(), "model": current_model(),
-                   "model_label": claude_model_label(current_model())},
+            "ai": {"available": have_key(), "backend": backend(), "model": current_model("auto"),
+                   "model_label": claude_model_label(current_model("auto")),
+                   "manual_model": current_model("manual"),
+                   "manual_model_label": claude_model_label(current_model("manual"))},
             "latest": self.checks[-1] if self.checks else None, "timeline": brief,
             "running_since": self.running_since,
             "waiting": self.waiting,
@@ -1011,16 +1029,26 @@ class Monitor:
             ctx = self.context(snap, delta)
             error = None
             usage = None
+            model = current_model(trigger)
+            escalated = None
             try:
-                text, usage = ask_claude(ctx)
+                text, usage = ask_claude(ctx, model)
                 record_usage({"t": time.time(), "trigger": trigger, **usage})  # paid for even if the reply is malformed
                 analysis, source = parse_analysis(text), "claude"
+                if should_escalate(trigger, model, analysis):
+                    first = {"model": model, "reason": analysis["escalate_reason"], "headline": analysis["headline"]}
+                    try:
+                        text, usage2 = ask_claude(ctx, current_model("manual"))
+                        record_usage({"t": time.time(), "trigger": trigger, "escalated": True, **usage2})
+                        analysis, usage, model, escalated = parse_analysis(text), usage2, current_model("manual"), first
+                    except Exception as e:  # keep the first model's answer
+                        print(f"[weightroom] escalation failed: {e}", file=sys.stderr)
             except Exception as e:
                 analysis, source, error = local_analysis(ctx), "local", str(e)
                 print(f"[weightroom] Claude check failed: {e}", file=sys.stderr)
             check = {"id": int(time.time() * 1000), "t": time.time(), "trigger": trigger, "source": source,
-                     "error": error, "usage": usage, "model": current_model(), "snapshot": snap, "delta": delta, "analysis": analysis,
-                     "model_gb": self.model_gb}
+                     "error": error, "usage": usage, "model": model, "escalated_from": escalated,
+                     "snapshot": snap, "delta": delta, "analysis": analysis, "model_gb": self.model_gb}
             self.checks.append(check)
             self.checks = self.checks[-50:]
             self._save(check)
@@ -1072,8 +1100,15 @@ Reply with ONE JSON object and nothing else (no markdown fences), with exactly t
  "changes": [ {"direction": "better" | "worse" | "neutral", "text": string} ],  // since the last check, most important first, max 5; [] on the first check
  "actions": [ {"title": string, "why": string, "frees_gb": number | null, "command": string | null} ],  // max 5, most impactful first, [] if none needed
  "model": {"verdict": "safe" | "tight" | "wont_fit" | "no_model", "note": string},
- "after_actions_available_gb": number | null   // estimated available memory if all actions are done
+ "after_actions_available_gb": number | null,  // estimated available memory if all actions are done
+ "escalate": boolean,        // see below
+ "escalate_reason": string   // one short sentence when escalate is true, else ""
 }
+Set "escalate": true only when the case is genuinely complicated and a more capable model should \
+take a second look: real trade-offs between levers (unloading a running model vs suspending the VM \
+vs a smaller quant or shorter context), a planned model that only fits with hard choices or exceeds \
+the GPU wired limit, signals that contradict each other, or you are unsure of the cause. Routine \
+states (healthy, a clear single culprit, nothing changed) are false.
 Levers for actions: suspend the Parallels VM (command: prlctl suspend "<name>") or shrink its RAM while \
 stopped (prlctl set "<name>" --memsize <MB>); quit Chrome or enable Memory Saver / close heavy tabs; \
 quit or restart Cursor and Claude desktop; quit WhatsApp; and model-side levers: a smaller or 4-bit \
@@ -1093,14 +1128,13 @@ planned, judge whether the machine is healthy WITH that model loaded and how muc
 long contexts or batch growth."""
 
 
-def ask_claude(ctx: dict) -> tuple[str, dict]:
+def ask_claude(ctx: dict, model: str) -> tuple[str, dict]:
     """Returns (reply text, usage). usage = {backend, model, in, out, cost_usd}."""
-    return ask_cli(ctx) if backend() == "cli" else ask_api(ctx)
+    return ask_cli(ctx, model) if backend() == "cli" else ask_api(ctx, model)
 
 
-def ask_cli(ctx: dict) -> tuple[str, dict]:
+def ask_cli(ctx: dict, model: str) -> tuple[str, dict]:
     """Run Claude Code headlessly so the call is billed to the logged-in subscription."""
-    model = current_model()
     cmd = ["claude", "-p", "--system-prompt", SYSTEM, "--tools", "", "--no-session-persistence",
            "--disable-slash-commands", "--strict-mcp-config", "--output-format", "json", "--model", model]
     env = {k: v for k, v in os.environ.items() if k != "ANTHROPIC_API_KEY"}  # a key would switch to API billing
@@ -1153,8 +1187,8 @@ def api_call(system: str, content: str, max_tokens: int, model: str) -> tuple[st
     return text, {"backend": "api", "model": model, "in": tin, "out": tout, "cost_usd": api_cost(model, tin, tout)}
 
 
-def ask_api(ctx: dict) -> tuple[str, dict]:
-    return api_call(SYSTEM, json.dumps(ctx, indent=1), 1500, current_model())
+def ask_api(ctx: dict, model: str) -> tuple[str, dict]:
+    return api_call(SYSTEM, json.dumps(ctx, indent=1), 1500, model)
 
 
 def test_api_key() -> dict:
@@ -1323,7 +1357,7 @@ def main() -> int:
     url = f"http://127.0.0.1:{args.port}"
     print(f"WeightRoom running at {url}  (local sampling every {args.interval:g}s; Claude is asked only when "
           f"something significant changes, max {CFG.get('daily_limit')}/day, via {backend()} "
-          f"({claude_model_label(current_model())}){'' if have_key() else ' - OFF: configure it in Setup'})")
+          f"({claude_model_label(current_model('auto'))}, Check now {claude_model_label(current_model('manual'))}){'' if have_key() else ' - OFF: configure it in Setup'})")
     if not args.no_open:
         webbrowser.open(url)
     try:

@@ -168,13 +168,33 @@ class Gating(unittest.TestCase):
 class SettingsAndCost(unittest.TestCase):
     def test_validation(self):
         self.assertEqual(m.clean_setting("daily_limit", "12"), 12)
-        for key, bad in (("daily_limit", 0), ("sensitivity", "wild"), ("model_api", "gpt"), ("quiet_start", "25:00"),
+        for key, bad in (("daily_limit", 0), ("sensitivity", "wild"), ("model_auto", "gpt"), ("escalate_auto", "yes"), ("quiet_start", "25:00"),
                          ("notify_level", "loud"), ("monthly_cap_usd", -1)):
             with self.assertRaises(ValueError, msg=key):
                 m.clean_setting(key, bad)
         self.assertIsNone(m.clean_setting("gpu_limit_gb", ""))
         self.assertEqual(m.clean_setting("usual_models", [{"name": " Qwen ", "gb": 5}, {"name": "", "gb": 3}]),
                          [{"name": "Qwen", "gb": 5.0}])
+
+    def test_model_per_trigger_and_escalation(self):
+        saved = dict(m.CFG.data)
+        try:
+            m.CFG.data.update(model_auto="claude-haiku-5-5", model_manual="claude-sonnet-5-5",
+                              escalate_auto=True, backend="cli")
+            self.assertEqual(m.current_model("change"), "claude-haiku-5-5")
+            self.assertEqual(m.current_model("manual"), "claude-sonnet-5-5")
+            hard = m.clean_analysis({"escalate": True, "escalate_reason": "VM vs model trade-off"})
+            easy = m.clean_analysis({"escalate": "yes"})  # only a real true counts
+            self.assertTrue(m.should_escalate("change", "claude-haiku-5-5", hard))
+            self.assertFalse(m.should_escalate("change", "claude-haiku-5-5", easy))
+            self.assertFalse(m.should_escalate("manual", "claude-sonnet-5-5", hard))
+            m.CFG.data["escalate_auto"] = False
+            self.assertFalse(m.should_escalate("change", "claude-haiku-5-5", hard))
+            m.CFG.data.update(escalate_auto=True, model_manual="claude-haiku-5-5")
+            self.assertFalse(m.should_escalate("change", "claude-haiku-5-5", hard))
+        finally:
+            m.CFG.data.clear()
+            m.CFG.data.update(saved)
 
     def test_api_cost_matches_price_table(self):
         self.assertAlmostEqual(m.api_cost("claude-sonnet-5-5", 2600, 800), 0.0132, places=4)
