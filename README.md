@@ -4,7 +4,7 @@
 
 <a href="#requirements"><img src="docs/images/badges/platform.svg" alt="Platform: macOS"></a>
 <a href="LICENSE"><img src="docs/images/badges/license.svg" alt="License: Apache-2.0"></a>
-<a href="#requirements"><img src="docs/images/badges/python.svg" alt="Python 3.12"></a>
+<a href="#requirements"><img src="docs/images/badges/swift.svg" alt="Swift 5.9 or later"></a>
 <a href="docs/privacy-and-security.md#what-weightroom-does-not-do"><img src="docs/images/badges/system-access.svg" alt="System access: advisory only"></a>
 
 # weightroom
@@ -30,8 +30,8 @@ It is built for people who run local models (Unsloth, llama.cpp, MLX, Ollama, LM
 
 ## Requirements
 
-- A Mac running macOS (developed and tested on Apple Silicon; Intel is untested).
-- Python 3 (developed and tested with 3.12; the system or Homebrew Python works).
+- A Mac running macOS 13 or later (developed and tested on Apple Silicon; Intel is untested).
+- Apple's Command Line Tools (`xcode-select --install`) or Xcode 15 or later, to build it. There are no other dependencies.
 - For Claude analysis, one of:
   - a Claude Pro/Max subscription with the [Claude Code](https://claude.com/claude-code) command-line tool (`claude`) installed and signed in, or
   - an Anthropic API key.
@@ -47,12 +47,12 @@ cd weightroom
 ./install.sh
 ```
 
-`install.sh` creates a private Python environment (installing `rumps` for the menu bar and `pywebview` for the window) and puts **WeightRoom.app** on your Desktop. Double-click it. A dot appears in the menu bar and the window opens.
+`install.sh` builds the app with Swift and puts **WeightRoom.app** on your Desktop. Double-click it. A dot appears in the menu bar and the window opens.
 
-If you only want the dashboard in a browser, with no extra packages:
+If you only want the dashboard in a browser:
 
 ```bash
-python3 weightroom.py --model-gb 16        # opens http://127.0.0.1:8765
+swift run -c release weightroom --model-gb 16        # opens http://127.0.0.1:8765
 ```
 
 See [Getting started](docs/getting-started.md) for the first-run walk-through.

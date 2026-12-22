@@ -64,7 +64,7 @@ Start at login writes `~/Library/LaunchAgents/local.weightroom.plist`. A change 
 
 ## Command-line flags
 
-`python3 weightroom.py [flags]` starts the dashboard server and monitor without the menu bar item.
+`swift run -c release weightroom [flags]`, or `WeightRoom.app/Contents/MacOS/weightroom [flags]`, starts the dashboard server and monitor without the menu bar item.
 
 | Flag | Default | Meaning |
 |---|---|---|
@@ -77,6 +77,8 @@ Start at login writes `~/Library/LaunchAgents/local.weightroom.plist`. A change 
 | `--no-notify` | off | Disable macOS notifications. |
 | `--no-open` | off | Do not open a browser tab. |
 | `--once` | off | Print one sample as JSON and exit. |
+
+`weightroom menubar` starts the menu bar app and `weightroom window` opens the dashboard window; WeightRoom.app does both.
 
 ## Environment variables
 
@@ -97,7 +99,7 @@ Variables can also be put in `.env` in the project folder or in `~/.config/weigh
 | `~/Library/Application Support/weightroom/settings.json` | Your settings. |
 | `~/Library/Application Support/weightroom/checks.jsonl` | One line per Claude check: time, trigger, analysis, snapshot. The last 50 are loaded at start. |
 | `~/Library/Application Support/weightroom/usage.jsonl` | One line per check: time, model, connection, token counts and cost. Used for estimates and the cap. No content. |
-| `~/Library/Logs/weightroom.log` | Output of the menu bar app when started from the Desktop launcher or at login. |
+| `~/Library/Logs/weightroom.log` | Output of the menu bar app when started from WeightRoom.app or at login. |
 | `~/Library/LaunchAgents/local.weightroom.plist` | Present only while Start at login is on. |
 | Keychain item `weightroom` / `anthropic-api-key` | The API key, if you saved one. |
-| `~/Desktop/WeightRoom.app` | The launcher created by `install.sh`. |
+| `~/Desktop/WeightRoom.app` | The app built by `install.sh`. |

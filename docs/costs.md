@@ -14,7 +14,7 @@ With **Anthropic API key** selected, each check is billed per token to your Anth
 
 ### Prices
 
-Dollars per million tokens (MTok), as used by the estimate. Check the [Anthropic pricing page](https://platform.claude.com/docs/en/about-claude/pricing) for current values; prices are listed in the `MODELS` table at the top of `weightroom.py`.
+Dollars per million tokens (MTok), as used by the estimate. Check the [Anthropic pricing page](https://platform.claude.com/docs/en/about-claude/pricing) for current values; prices are listed in `ClaudeModel` at the top of `Sources/WeightRoomCore/Settings.swift`.
 
 | Model | Input | Output | Notes |
 |---|---|---|---|

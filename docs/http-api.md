@@ -34,10 +34,10 @@ Everything the dashboard shows, in one object. Top-level fields:
 
 Treat unknown fields as additions.
 
-Example: print the current status and available memory.
+Example: print the current status.
 
 ```bash
-curl -s http://127.0.0.1:8765/api/state | python3 -c "import sys,json; n=json.load(sys.stdin)['now']; print(n['status'], n['avail_gb'], 'GB available')"
+curl -s http://127.0.0.1:8765/api/state | plutil -extract now.status raw -o - -
 ```
 
 ### `GET /api/settings`

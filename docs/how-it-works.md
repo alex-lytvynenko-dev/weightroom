@@ -4,7 +4,7 @@
 
 ```
                       every 10 s, local and free
-   vm_stat, sysctl, ps  ─────────►  sample ─► status (green / amber / red)
+   kernel counters, ps  ─────────►  sample ─► status (green / amber / red)
    Ollama / LM Studio APIs                          │
    prlctl (Parallels)                               ▼
                                           change detector ──► "worse?" ──► Claude check
@@ -18,11 +18,11 @@ weightroom is one process (the menu bar app) with three parts:
 - **Local web server** (a background thread, `127.0.0.1:8765`): serves the dashboard page and a small JSON API ([HTTP API](http-api.md)).
 - **Menu bar item**: shows the status and opens the window.
 
-The window is a separate process (`window.py`, a native WebKit view of the dashboard page) so it can be opened and closed freely without touching the monitor.
+The window is a separate process (the same program started as `weightroom window`, a native WebKit view of the dashboard page) so it can be opened and closed freely without touching the monitor.
 
 ## What is measured
 
-All numbers come from macOS itself, using `vm_stat`, `sysctl` and `ps`.
+All numbers come from macOS itself: the kernel's memory statistics (the ones `vm_stat` prints), `sysctl` values and `ps`.
 
 | Quantity | Definition |
 |---|---|

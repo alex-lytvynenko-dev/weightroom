@@ -16,12 +16,12 @@ You do not need the menu bar item to use weightroom: double-click **WeightRoom.a
 
 - Run `./install.sh` again, then try again.
 - Read the log: `cat ~/Library/Logs/weightroom.log`.
-- Start it by hand to see errors: `.venv/bin/python menubar.py` from the project folder.
+- Start it by hand to see errors: `~/Desktop/WeightRoom.app/Contents/MacOS/weightroom menubar`.
 - macOS may ask you to allow the app the first time. Choose *Open*.
 
 ## "WeightRoom is already running (port in use)"
 
-Another copy, or another program, holds port 8765. Quit weightroom from its menu bar item and start it again. To use a different port with the standalone version: `python3 weightroom.py --port 8800`.
+Another copy, or another program, holds port 8765. Quit weightroom from its menu bar item and start it again. To use a different port with the browser version: `swift run -c release weightroom --port 8800`.
 
 ## The window is blank or tiny
 

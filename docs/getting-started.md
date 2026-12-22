@@ -10,10 +10,10 @@ cd weightroom
 
 `install.sh` does two things:
 
-1. Creates a private Python environment in `.venv/` and installs two packages into it: `rumps` (the menu bar item) and `pywebview` (the native window). Nothing is installed into your system Python.
-2. Builds **WeightRoom.app** on your Desktop. It is a small launcher, not a copy of the code: it starts the menu bar app from this folder and opens the window. Pass a folder to put it elsewhere: `./install.sh /Applications`.
+1. Compiles weightroom with Apple's Swift compiler. If it is missing, run `xcode-select --install` first. Nothing else is downloaded.
+2. Puts **WeightRoom.app** on your Desktop. It is complete in itself: the program, the dashboard page and the icon. Pass a folder to put it elsewhere: `./install.sh /Applications`.
 
-If you move the project folder or change Python, run `./install.sh` again.
+After updating the code or moving the app, run `./install.sh` again.
 
 ## 2. Connect Claude (optional but recommended)
 
@@ -56,12 +56,12 @@ Add the models you use often in **Setup → Model planning → Your usual models
 ## 6. Running without the app
 
 ```bash
-python3 weightroom.py                 # dashboard in your browser at http://127.0.0.1:8765
-python3 weightroom.py --no-open       # start the server without opening a browser
-python3 weightroom.py --once          # print one sample as JSON and exit
+swift run -c release weightroom               # dashboard in your browser at http://127.0.0.1:8765
+swift run -c release weightroom --no-open     # start the server without opening a browser
+swift run -c release weightroom --once        # print one sample as JSON and exit
 ```
 
-This version uses only the standard library: no virtual environment and no menu bar item. All flags are listed in the [Setup reference](setup-reference.md#command-line-flags).
+This version has no menu bar item. All flags are listed in the [Setup reference](setup-reference.md#command-line-flags).
 
 ## Uninstall
 
