@@ -1,4 +1,9 @@
-# WeightRoom
+<a href="#requirements"><img src="docs/images/badges/platform.svg" alt="Platform: macOS"></a>
+<a href="LICENSE"><img src="docs/images/badges/license.svg" alt="License: Apache-2.0"></a>
+<a href="#requirements"><img src="docs/images/badges/python.svg" alt="Python 3.12"></a>
+<a href="docs/privacy-and-security.md#what-weightroom-does-not-do"><img src="docs/images/badges/system-access.svg" alt="System access: advisory only"></a>
+
+# <img src="docs/images/app-icon.svg" alt="" width="48" align="absmiddle"> WeightRoom
 
 **Is there room for the weights?** WeightRoom is a macOS menu bar app that watches your Mac's memory and tells you, in plain language, whether you can load a local LLM without pushing the machine into heavy swapping.
 

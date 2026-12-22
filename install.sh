@@ -12,7 +12,8 @@ if [ ! -x "$DIR/.venv/bin/python" ]; then
 fi
 PY="$DIR/.venv/bin/python"
 
-rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS"
+rm -rf "$APP"; mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
+cp "$DIR/docs/images/WeightRoom.icns" "$APP/Contents/Resources/"
 cat > "$APP/Contents/Info.plist" <<PL
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
@@ -20,6 +21,7 @@ cat > "$APP/Contents/Info.plist" <<PL
   <key>CFBundleName</key><string>WeightRoom</string>
   <key>CFBundleIdentifier</key><string>local.weightroom</string>
   <key>CFBundleExecutable</key><string>weightroom</string>
+  <key>CFBundleIconFile</key><string>WeightRoom</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>LSUIElement</key><true/>
 </dict></plist>
@@ -38,4 +40,5 @@ pkill -f "$DIR/window.py" 2>/dev/null
 nohup "$PY" "$DIR/window.py" "\$URL" >> "\$HOME/Library/Logs/weightroom.log" 2>&1 &
 LAUNCH
 chmod +x "$APP/Contents/MacOS/weightroom"
+touch "$APP"  # makes Finder pick up a changed icon
 echo "Created $APP"
