@@ -2,7 +2,8 @@ import AppKit
 import WebKit
 import WeightRoomCore
 
-/// The dashboard in a native window. Closing the window ends this process; the monitor keeps running.
+/// The dashboard in a native window. The window closes when another app comes to the front. That ends this
+/// process and the WebKit processes behind the page, which frees their memory; the monitor keeps running.
 final class WindowApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDelegate {
     static func run(url: String) {
         guard let url = URL(string: url) else {
@@ -42,6 +43,19 @@ final class WindowApp: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigati
     }
 
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
+
+    /// Another app came to the front. Wait a moment, so that a brief flicker of focus does not count.
+    func applicationDidResignActive(_ notification: Notification) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { self.closeUnlessInUse() }
+    }
+
+    /// Close, unless the user is back, a question is waiting for an answer, or typed text would be lost.
+    private func closeUnlessInUse() {
+        guard !NSApp.isActive, NSApp.modalWindow == nil else { return }
+        page.evaluateJavaScript("hasUnfinishedInput()") { result, _ in
+            if result as? Bool != true, !NSApp.isActive, NSApp.modalWindow == nil { NSApp.terminate(nil) }
+        }
+    }
 
     /// WeightRoom.app was opened again while this window is showing. The monitor may have been quit from the page.
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows: Bool) -> Bool {

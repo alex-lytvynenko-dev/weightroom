@@ -23,6 +23,10 @@ You do not need the menu bar item to use weightroom: double-click **WeightRoom.a
 
 Another copy, or another program, holds port 8765. Quit weightroom from its menu bar item and start it again. To use a different port with the browser version: `swift run -c release weightroom --port 8800`.
 
+## The window closes when I switch to another app
+
+That is intended: the page uses far more memory than the menu bar item, so it is only kept while you use it. To watch the dashboard next to other windows, open `http://127.0.0.1:8765` in a browser.
+
 ## The window is blank or tiny
 
 The window is a separate process. Close it and choose **Details…** again. If it is still wrong, open `http://127.0.0.1:8765` in a browser; the same page is served there.

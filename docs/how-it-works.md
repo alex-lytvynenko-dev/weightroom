@@ -18,7 +18,7 @@ weightroom is one process (the menu bar app) with three parts:
 - **Local web server** (a background thread, `127.0.0.1:8765`): serves the dashboard page and a small JSON API ([HTTP API](http-api.md)).
 - **Menu bar item**: shows the status and opens the window.
 
-The window is a separate process (the same program started as `weightroom window`, a native WebKit view of the dashboard page) so it can be opened and closed freely without touching the monitor.
+The window is a separate process (the same program started as `weightroom window`, a native WebKit view of the dashboard page) so it can be opened and closed freely without touching the monitor. It ends when another app comes to the front, so the web page only uses memory while you look at it.
 
 ## What is measured
 

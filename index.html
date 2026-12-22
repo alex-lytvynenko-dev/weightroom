@@ -457,6 +457,18 @@ function showTab(name) {
 $('tab-dash').onclick = () => showTab('dash'); $('tab-setup').onclick = () => showTab('setup');
 window.addEventListener('hashchange', () => showTab(location.hash === '#setup' ? 'setup' : 'dash'));
 
+// ---------- unfinished input
+// The app closes its window when you switch to another app, unless this says that something would be lost:
+// a value still being typed, a model row not saved yet, or the API key box in use (you may be off to copy the key).
+let typing = null;
+document.addEventListener('input', e => { typing = e.target.matches('input[type=text], input[type=number], input[type=time]') && e.target.id !== 'gb' ? e.target : null; });
+// Switching to another app also sends a change event; only one sent while the page has the focus means the value is finished.
+document.addEventListener('change', () => { if (document.hasFocus()) typing = null; });
+function hasUnfinishedInput() {
+  const el = document.activeElement;
+  return Boolean($('key').value || el === $('key') || (typing && el === typing) || document.querySelector('#usual .ml > [data-k=name]:not([data-i])'));
+}
+
 // ---------- setup
 let S = null;
 const usd = v => v == null ? '–' : v < 0.1 ? '$' + v.toFixed(3) : '$' + v.toFixed(2);

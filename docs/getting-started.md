@@ -31,6 +31,8 @@ Double-click **WeightRoom.app**.
 - Within a few seconds the dashboard shows live memory, running local models and the top memory users.
 - The first Claude check runs automatically only if memory is already not green or a local model is running. Otherwise nothing is sent until something significant changes, or you press **Check now**.
 
+The window closes by itself when you switch to another app, which frees its memory (roughly 100 MB). It stays open while something is unfinished: a value you are still typing, a model you are adding, the API key box in use, or a question waiting for an answer. Open it again with **Details…** or **Settings…** from the menu bar item.
+
 Closing the window leaves monitoring running; the menu bar item stays. Choose **Quit WeightRoom** from the menu bar item (or **Quit** in the window) to stop it.
 
 > The menu bar item is a narrow dot by default. If you cannot see it, your menu bar may be full or a menu bar manager may be hiding it. See [Troubleshooting](troubleshooting.md#i-cannot-see-the-menu-bar-item).
