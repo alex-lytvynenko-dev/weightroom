@@ -13,7 +13,7 @@ Open **Setup** in the window (or **Settings…** in the menu bar item). Changes 
 | Model for Check now | `model_manual` | same list | `claude-sonnet-5-5` |
 | Hand complicated cases to the Check now model | `escalate_auto` | `true`, `false` | `true` |
 
-Automatic checks read a short snapshot that WeightRoom has already measured and compared, so the cheapest model is usually enough. Check now is what you press before loading a model, when the advice matters most, so it uses a stronger model.
+Automatic checks read a short snapshot that weightroom has already measured and compared, so the cheapest model is usually enough. Check now is what you press before loading a model, when the advice matters most, so it uses a stronger model.
 
 With `escalate_auto` on, the regular model marks a case as complicated when it sees real trade-offs (unloading a running model vs suspending the VM vs a smaller quant), a planned model that only just fits or exceeds the GPU limit, contradictory signals, or an unclear cause. The Check now model then analyses the same snapshot again and its answer is shown, with a note saying the case was handed over. A hand-over is one extra request: on the API it adds that model's per-check price, and it is skipped once the monthly cap is reached. It never happens when both models are the same or `WEIGHTROOM_MODEL` is set.
 
@@ -37,7 +37,7 @@ The API key is not a setting: it lives in the macOS Keychain and is managed by *
 | Setting | Key | Range | Default | Meaning |
 |---|---|---|---|---|
 | Overhead | `overhead_gb` | 0–64 | 2 | Allowance for KV cache and activations added to the weights when judging fit. Increase for long contexts. |
-| GPU memory limit | `gpu_limit_gb` | 1–512, or empty | empty | Empty uses the macOS default (about 2/3 of RAM up to 36 GB, 3/4 above) or the value of `iogpu.wired_limit_mb` if you set it. Set a number if you have raised the limit. WeightRoom never changes it. |
+| GPU memory limit | `gpu_limit_gb` | 1–512, or empty | empty | Empty uses the macOS default (about 2/3 of RAM up to 36 GB, 3/4 above) or the value of `iogpu.wired_limit_mb` if you set it. Set a number if you have raised the limit. weightroom never changes it. |
 | Usual models | `usual_models` | up to 20 entries of name and size (0.1–512 GB) | none | Shown as one-click buttons in the planner. |
 
 ### Notifications

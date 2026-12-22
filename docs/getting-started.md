@@ -17,9 +17,9 @@ If you move the project folder or change Python, run `./install.sh` again.
 
 ## 2. Connect Claude (optional but recommended)
 
-WeightRoom works without Claude: it monitors memory and shows rule-based advice. To get Claude's analysis, choose one of the following in **Setup → Claude connection**.
+weightroom works without Claude: it monitors memory and shows rule-based advice. To get Claude's analysis, choose one of the following in **Setup → Claude connection**.
 
-**Claude subscription (default).** Install the [Claude Code](https://claude.com/claude-code) command-line tool and sign in once by running `claude` in Terminal. WeightRoom then calls it in the background. There is no per-request charge; each check counts toward your plan's usage limits.
+**Claude subscription (default).** Install the [Claude Code](https://claude.com/claude-code) command-line tool and sign in once by running `claude` in Terminal. weightroom then calls it in the background. There is no per-request charge; each check counts toward your plan's usage limits.
 
 **Anthropic API key.** Select *Anthropic API key*, paste the key and press **Save key**. It is stored in the macOS Keychain. Press **Test key** to verify it (one tiny request, a fraction of a cent). Pay-per-token billing applies, so read [Costs](costs.md) and set a monthly cap.
 
@@ -65,7 +65,7 @@ This version uses only the standard library: no virtual environment and no menu 
 
 ## Uninstall
 
-1. Quit WeightRoom from the menu bar item.
+1. Quit weightroom from the menu bar item.
 2. Turn off **Start at login** in Setup first (or delete `~/Library/LaunchAgents/local.weightroom.plist`).
 3. Delete `~/Desktop/WeightRoom.app` and the project folder.
 4. Optional cleanup:

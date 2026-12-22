@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/images/hero.svg" alt="WeightRoom: a crane lowers a red weight towards a free place between the towers of an Art Deco skyline. Is there room for the weights? Memory advisor for local LLMs on macOS." width="100%">
+  <img src="docs/images/hero.svg" alt="weightroom: a crane lowers a red weight towards a free place between the towers of an Art Deco skyline. Is there room for the weights? Memory advisor for local LLMs on macOS." width="100%">
 </p>
 
 <a href="#requirements"><img src="docs/images/badges/platform.svg" alt="Platform: macOS"></a>
@@ -7,18 +7,18 @@
 <a href="#requirements"><img src="docs/images/badges/python.svg" alt="Python 3.12"></a>
 <a href="docs/privacy-and-security.md#what-weightroom-does-not-do"><img src="docs/images/badges/system-access.svg" alt="System access: advisory only"></a>
 
-# <img src="docs/images/app-icon.svg" alt="" width="48" align="absmiddle"> WeightRoom
+# weightroom
 
-**Is there room for the weights?** WeightRoom is a macOS menu bar app that watches your Mac's memory and tells you, in plain language, whether you can load a local LLM without pushing the machine into heavy swapping.
+**Is there room for the weights?** weightroom is a macOS menu bar app that watches your Mac's memory and tells you, in plain language, whether you can load a local LLM without pushing the machine into heavy swapping.
 
 It is built for people who run local models (Unsloth, llama.cpp, MLX, Ollama, LM Studio, vLLM, PyTorch) on a Mac with unified memory, while a browser, an editor, chat apps and a virtual machine are also open.
 
 - **Always-on, local, free monitoring.** Memory, swap, pressure and per-app usage are sampled every 10 seconds on your machine. No network, no cost.
-- **Claude explains the situation, but only when it matters.** When something gets significantly worse, WeightRoom asks Claude for a short, ranked list of what to do, with the memory each step frees and copy-able commands. It compares every check with the previous one, so you see what got better or worse since last time.
+- **Claude explains the situation, but only when it matters.** When something gets significantly worse, weightroom asks Claude for a short, ranked list of what to do, with the memory each step frees and copy-able commands. It compares every check with the previous one, so you see what got better or worse since last time.
 - **Knows which models are running.** It detects llama.cpp, MLX, vLLM, Unsloth, Ollama, LM Studio, Jupyter and large Python processes, with model names and weight sizes.
 - **Answers "will it fit?" before you load.** Enter a model size (or pick one of your usual models) and see whether it fits, how tight it is, and how much to free first.
 - **Predictable cost.** Use your Claude subscription (no per-request charge) or an API key with a cost estimate, a model choice and a monthly spending cap.
-- **Advisory only.** WeightRoom never quits apps, kills processes or changes system settings. It suggests; you decide.
+- **Advisory only.** weightroom never quits apps, kills processes or changes system settings. It suggests; you decide.
 
 ## What you get
 
@@ -36,7 +36,7 @@ It is built for people who run local models (Unsloth, llama.cpp, MLX, Ollama, LM
   - a Claude Pro/Max subscription with the [Claude Code](https://claude.com/claude-code) command-line tool (`claude`) installed and signed in, or
   - an Anthropic API key.
 
-  Without either, WeightRoom still monitors memory and gives rule-based advice.
+  Without either, weightroom still monitors memory and gives rule-based advice.
 - Optional: Parallels Desktop (`prlctl`) so VM memory is included; Ollama or LM Studio running for model detection.
 
 ## Quick start
@@ -77,8 +77,8 @@ Sampling and change detection run locally. Claude is asked automatically only wh
 ## Limits to be aware of
 
 - "Available memory" is an estimate: total memory minus app, wired and compressed memory, like Activity Monitor's *Memory Used*. File cache counts as reclaimable.
-- Per-app figures are resident memory (RSS). On Apple Silicon, model weights are largely *wired* GPU memory and barely show up in a process's RSS, so WeightRoom reports the weights size separately when it can find it.
-- The GPU memory limit shown is the macOS default (about two thirds of RAM up to 36 GB, three quarters above) unless you override it. WeightRoom does not change it.
+- Per-app figures are resident memory (RSS). On Apple Silicon, model weights are largely *wired* GPU memory and barely show up in a process's RSS, so weightroom reports the weights size separately when it can find it.
+- The GPU memory limit shown is the macOS default (about two thirds of RAM up to 36 GB, three quarters above) unless you override it. weightroom does not change it.
 - Claude's advice is only as good as the numbers it is given. It is guidance, not a guarantee.
 
 ## License

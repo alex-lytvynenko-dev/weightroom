@@ -1,6 +1,6 @@
 # Costs
 
-WeightRoom's own monitoring is free: it runs locally and sends nothing. Cost comes only from Claude checks, and it depends on how you connect.
+weightroom's own monitoring is free: it runs locally and sends nothing. Cost comes only from Claude checks, and it depends on how you connect.
 
 ## Subscription (default)
 
@@ -10,7 +10,7 @@ With **Claude subscription** selected, each check runs through the `claude` comm
 
 ## API key
 
-With **Anthropic API key** selected, each check is billed per token to your Anthropic account. WeightRoom shows a warning in Setup when you choose this, because cost is open-ended without a cap.
+With **Anthropic API key** selected, each check is billed per token to your Anthropic account. weightroom shows a warning in Setup when you choose this, because cost is open-ended without a cap.
 
 ### Prices
 
@@ -34,7 +34,7 @@ A typical check sends about 2,600 tokens (the machine facts, numbers, apps, mode
 | Opus 5.5 | about $0.026 |
 | Fable 5.2 | about $0.053 |
 
-After three API checks, WeightRoom replaces the assumption with the averages it measured from your own usage.
+After three API checks, weightroom replaces the assumption with the averages it measured from your own usage.
 
 ### How many checks to expect
 
@@ -55,7 +55,7 @@ Manual checks come on top, priced at the Check now model (Sonnet 5.5 by default,
 
 ## Protecting yourself
 
-- **Monthly cap.** Setup → Sensitivity and limits → Monthly cap (default $5). When this month's spend reaches it, automatic checks stop and the dashboard says so. Manual checks ask for confirmation. Set 0 for no cap. The cap uses the usage ledger on this Mac, which records only checks made by WeightRoom; it is not your Anthropic invoice.
+- **Monthly cap.** Setup → Sensitivity and limits → Monthly cap (default $5). When this month's spend reaches it, automatic checks stop and the dashboard says so. Manual checks ask for confirmation. Set 0 for no cap. The cap uses the usage ledger on this Mac, which records only checks made by weightroom; it is not your Anthropic invoice.
 - **Daily limit** and **minimum gap** bound the number of automatic checks regardless of model.
 - **Choose a cheaper model.** Haiku is enough for most checks. Pick a larger model only if its advice is clearly better for you.
 - **Lower sensitivity.** *Calm* asks Claude only for larger changes.

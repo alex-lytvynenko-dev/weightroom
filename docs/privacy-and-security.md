@@ -1,6 +1,6 @@
 # Privacy and security
 
-## What WeightRoom does not do
+## What weightroom does not do
 
 - It does not change your system. It never kills a process, quits an app, purges memory or edits system settings. Suggested commands (for example `prlctl suspend <vm>` or `ollama stop <model>`) are shown for you to read and run yourself.
 - It does not use the network for monitoring. Sampling uses local system tools and local ports only.
@@ -26,7 +26,7 @@ With the subscription connection the data goes through the `claude` command to A
 
 - Stored only in the macOS Keychain (service `weightroom`, account `anthropic-api-key`).
 - Written with `security -i`, reading the command from standard input, so the key never appears in a process list or command line.
-- Never written to settings, history, logs or `.env` files by WeightRoom, never shown again after saving (only a hint such as `sk-ant-…ab12`), and sent only to Anthropic.
+- Never written to settings, history, logs or `.env` files by weightroom, never shown again after saving (only a hint such as `sk-ant-…ab12`), and sent only to Anthropic.
 - Format-checked before saving. **Test key** makes one tiny request to confirm it works.
 - **Remove key** deletes the Keychain item. Manual equivalent: `security delete-generic-password -s weightroom -a anthropic-api-key`.
 

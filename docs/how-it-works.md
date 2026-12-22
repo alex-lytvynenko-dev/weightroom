@@ -12,7 +12,7 @@
    Setup (settings, API key) ◄────── dashboard / menu bar ◄── analysis ◄──────┘
 ```
 
-WeightRoom is one process (the menu bar app) with three parts:
+weightroom is one process (the menu bar app) with three parts:
 
 - **Monitor** (a background thread): samples memory, finds running models, decides when to ask Claude, runs checks and stores their results.
 - **Local web server** (a background thread, `127.0.0.1:8765`): serves the dashboard page and a small JSON API ([HTTP API](http-api.md)).
@@ -70,13 +70,13 @@ margin   = max(1.5 GB, 5% of RAM)            (a cushion for the OS and open apps
 | Tight | 0 ≤ headroom < margin |
 | Will swap | headroom < 0 |
 
-The GPU memory limit is the macOS default (about 2/3 of RAM up to 36 GB, 3/4 above) unless `iogpu.wired_limit_mb` is set on the machine or you override it in Setup. WeightRoom only reads it. If models are running, the result also shows how much headroom you would have if they were unloaded.
+The GPU memory limit is the macOS default (about 2/3 of RAM up to 36 GB, 3/4 above) unless `iogpu.wired_limit_mb` is set on the machine or you override it in Setup. weightroom only reads it. If models are running, the result also shows how much headroom you would have if they were unloaded.
 
 The formula is a rule of thumb. Long contexts, large batches and some loaders need more than the 1.1× slack and 2 GB overhead; raise the overhead in Setup if you routinely run long contexts.
 
 ## Local model detection
 
-Every ~20 seconds WeightRoom looks for local-LLM workloads:
+Every ~20 seconds weightroom looks for local-LLM workloads:
 
 | Runner | How it is found | Model name and size from |
 |---|---|---|
@@ -89,7 +89,7 @@ Every ~20 seconds WeightRoom looks for local-LLM workloads:
 | Ollama | HTTP API at `127.0.0.1:11434` (`/api/ps`) | the API (loaded models and sizes) |
 | LM Studio | HTTP API at `127.0.0.1:1234` (`/api/v0/models`, loaded models only) | the API |
 
-Named runners are reported when they use at least 0.3 GB. When a process has no model on its command line and uses at least 1 GB, WeightRoom lists its open files (`lsof`, for the three largest such processes, cached for 2 minutes) and looks for weight files (`.gguf`, `.safetensors`, `.bin`, `.pt`, `.pth`, `.npz`). Hugging Face cache paths become `org/model` names. Weights size is the size of the files on disk.
+Named runners are reported when they use at least 0.3 GB. When a process has no model on its command line and uses at least 1 GB, weightroom lists its open files (`lsof`, for the three largest such processes, cached for 2 minutes) and looks for weight files (`.gguf`, `.safetensors`, `.bin`, `.pt`, `.pth`, `.npz`). Hugging Face cache paths become `org/model` names. Weights size is the size of the files on disk.
 
 Only model names, runner names, sizes and memory use leave the detection step. Command lines are used locally to find the model and are never sent to Claude, so tokens or keys passed as arguments stay private.
 

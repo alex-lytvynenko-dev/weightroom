@@ -1,6 +1,6 @@
 # HTTP API
 
-The window and the menu bar item use a small JSON API on `http://127.0.0.1:8765` (change the port with `--port`). It is meant for WeightRoom's own pages, but you can script against it, for example to show the status in another tool. It is not a stable public interface and may change between versions.
+The window and the menu bar item use a small JSON API on `http://127.0.0.1:8765` (change the port with `--port`). It is meant for weightroom's own pages, but you can script against it, for example to show the status in another tool. It is not a stable public interface and may change between versions.
 
 ## Rules
 
@@ -29,7 +29,7 @@ Everything the dashboard shows, in one object. Top-level fields:
 | `chip`, `interval` | Chip name and sampling interval in seconds. |
 | `ai` | Claude connection: `available`, `backend`, `model`, `model_label`. |
 | `latest`, `timeline` | The latest check (trigger, usage, snapshot, delta, `analysis`, error if any) and a short history of earlier checks. |
-| `running_since`, `waiting`, `live_delta` | A check in progress; what WeightRoom is waiting for before the next automatic check; the live difference since the last check. |
+| `running_since`, `waiting`, `live_delta` | A check in progress; what weightroom is waiting for before the next automatic check; the live difference since the last check. |
 | `usage` | `auto_today`, `manual_today`, `daily_limit`, `min_gap_minutes`, `month_spend`, `monthly_cap`. |
 
 Treat unknown fields as additions.
@@ -71,4 +71,4 @@ Delete the saved checks. Returns `{"ok": true}`.
 Turn start at login on or off. Body `{"enabled": true}` or `{"enabled": false}`. Returns `{"ok": true, "login_item": bool}`.
 
 ### `POST /api/quit`
-Stop WeightRoom (the monitor, server and menu bar item).
+Stop weightroom (the monitor, server and menu bar item).

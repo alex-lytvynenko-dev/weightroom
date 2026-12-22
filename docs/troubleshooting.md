@@ -2,15 +2,15 @@
 
 ## I cannot see the menu bar item
 
-First check that WeightRoom is running: open `http://127.0.0.1:8765` in a browser. If the dashboard loads, it is running.
+First check that weightroom is running: open `http://127.0.0.1:8765` in a browser. If the dashboard loads, it is running.
 
-The item is a small coloured dot (🟢 🟡 🔴), and it can be hidden for reasons that have nothing to do with WeightRoom:
+The item is a small coloured dot (🟢 🟡 🔴), and it can be hidden for reasons that have nothing to do with weightroom:
 
 - **The menu bar is full.** On a Mac with a notch, items that do not fit left of the notch are hidden, with no warning. Quit a few menu bar apps, or remove items in System Settings → Control Center.
-- **A menu bar manager is hiding it.** Apps such as Ice or Bartender hide new items by default. Open its hidden section (the « or › icon), then hold Cmd and drag the WeightRoom dot into the visible area.
+- **A menu bar manager is hiding it.** Apps such as Ice or Bartender hide new items by default. Open its hidden section (the « or › icon), then hold Cmd and drag the weightroom dot into the visible area.
 - **Make it narrower.** Setup → System → *Menu bar item* → *Coloured dot only* (the default). The *Dot and free memory* style is wider.
 
-You do not need the menu bar item to use WeightRoom: double-click **WeightRoom.app** to open the window, or use the browser.
+You do not need the menu bar item to use weightroom: double-click **WeightRoom.app** to open the window, or use the browser.
 
 ## Nothing happens when I double-click WeightRoom.app
 
@@ -21,7 +21,7 @@ You do not need the menu bar item to use WeightRoom: double-click **WeightRoom.a
 
 ## "WeightRoom is already running (port in use)"
 
-Another copy, or another program, holds port 8765. Quit WeightRoom from its menu bar item and start it again. To use a different port with the standalone version: `python3 weightroom.py --port 8800`.
+Another copy, or another program, holds port 8765. Quit weightroom from its menu bar item and start it again. To use a different port with the standalone version: `python3 weightroom.py --port 8800`.
 
 ## The window is blank or tiny
 
@@ -29,10 +29,10 @@ The window is a separate process. Close it and choose **Details…** again. If i
 
 ## Claude does not answer, or says "not signed in"
 
-- **Subscription:** run `claude` in Terminal and sign in once. WeightRoom needs the `claude` command to be installed and signed in. Setup shows whether it was found.
+- **Subscription:** run `claude` in Terminal and sign in once. weightroom needs the `claude` command to be installed and signed in. Setup shows whether it was found.
 - **API key:** Setup → *Test key*. If it fails, check the key, your Anthropic billing and your network.
 - The first Keychain access may show a macOS prompt; if nobody answers it, the check times out after 90 seconds. Answer it and press **Check now** again.
-- While Claude is unavailable, WeightRoom shows rule-based advice in the same layout and says why.
+- While Claude is unavailable, weightroom shows rule-based advice in the same layout and says why.
 
 ## It never asks Claude
 
@@ -44,7 +44,7 @@ Raise the sensitivity to *Calm*, increase the minimum gap, lower the daily limit
 
 ## The numbers differ from Activity Monitor
 
-Both use the same system counters, but WeightRoom's *Available* subtracts app, wired and compressed memory from the total, and per-app figures are resident memory. Treat small differences as normal. Model weights loaded into GPU memory are mostly *wired*, so they appear in Wired rather than in an app's row; WeightRoom shows the weights size next to the model.
+Both use the same system counters, but weightroom's *Available* subtracts app, wired and compressed memory from the total, and per-app figures are resident memory. Treat small differences as normal. Model weights loaded into GPU memory are mostly *wired*, so they appear in Wired rather than in an app's row; weightroom shows the weights size next to the model.
 
 ## A local model is not detected
 
@@ -52,8 +52,8 @@ Detection covers llama.cpp executables, MLX, vLLM, SGLang, Unsloth, Jupyter and 
 
 ## The Parallels VM is not listed
 
-WeightRoom reads VMs with `prlctl`. Install Parallels Desktop and make sure `prlctl` works in Terminal.
+weightroom reads VMs with `prlctl`. Install Parallels Desktop and make sure `prlctl` works in Terminal.
 
 ## Reset everything
 
-Quit WeightRoom, then remove its data folder: `rm -r ~/Library/Application\ Support/weightroom`. Settings return to defaults on the next start. The API key is separate; remove it in Setup or with `security delete-generic-password -s weightroom -a anthropic-api-key`.
+Quit weightroom, then remove its data folder: `rm -r ~/Library/Application\ Support/weightroom`. Settings return to defaults on the next start. The API key is separate; remove it in Setup or with `security delete-generic-password -s weightroom -a anthropic-api-key`.
