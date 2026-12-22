@@ -33,7 +33,7 @@ It is built for people who run local models (Unsloth, llama.cpp, MLX, Ollama, LM
 ## Quick start
 
 ```bash
-git clone https://github.com/olytvynenko/weightroom.git
+git clone https://github.com/alex-lytvynenko-dev/weightroom.git
 cd weightroom
 ./install.sh
 ```

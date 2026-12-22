@@ -3,7 +3,7 @@
 ## 1. Install
 
 ```bash
-git clone https://github.com/olytvynenko/weightroom.git
+git clone https://github.com/alex-lytvynenko-dev/weightroom.git
 cd weightroom
 ./install.sh
 ```
