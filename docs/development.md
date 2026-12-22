@@ -11,7 +11,7 @@
 | `install.sh` | Creates `.venv` and `WeightRoom.app`. |
 | `tests/test_weightroom.py` | Unit tests. |
 | `docs/` | Documentation. |
-| `docs/images/` | The app icon (`app-icon.svg`, and `WeightRoom.icns` for the launcher) and the README badges. The badge text is drawn as shapes, so a new Python version or licence needs a new image. |
+| `docs/images/` | The app icon (`app-icon.svg`, and `WeightRoom.icns` for the launcher) and the README banner (`hero.svg`) and badges. Their text is drawn as shapes, so a new Python version or licence needs a new image. |
 
 Only `menubar.py` and `window.py` need third-party packages; `weightroom.py` does not.
 

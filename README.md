@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="docs/images/hero.svg" alt="WeightRoom: a crane lowers a red weight towards a free place between the towers of an Art Deco skyline. Is there room for the weights? Memory advisor for local LLMs on macOS." width="100%">
+</p>
+
 <a href="#requirements"><img src="docs/images/badges/platform.svg" alt="Platform: macOS"></a>
 <a href="LICENSE"><img src="docs/images/badges/license.svg" alt="License: Apache-2.0"></a>
 <a href="#requirements"><img src="docs/images/badges/python.svg" alt="Python 3.12"></a>
